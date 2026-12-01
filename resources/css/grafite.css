@@ -616,6 +616,7 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
  * and the Enter key shown on the row picked with the keyboard. */
 .fi-global-search-results-ctn {
     margin-top: 6px;
+    max-height: min(540px, calc(100vh - 96px));
     border-radius: var(--g-rc);
     background-color: var(--g-card);
     box-shadow:

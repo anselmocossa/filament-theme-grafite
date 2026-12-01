@@ -57,7 +57,8 @@ GrafitePlugin::make()
 - The global search opens with Cmd+K (macOS) or Ctrl+K and shows the key inside the field. A panel that sets
   its own `->globalSearchKeyBindings()` keeps them.
 - `searchResultsPage()` adds a page at `/search?q=...`. Enter in the global search opens it, and the suggestions
-  end with a link to it ("See all 18 results for ..."). The page lists every result grouped by resource, in the
+  end with a link to it ("See all 18 results for ..."). The suggestions stay short, without a scroll: the first
+  3 groups, 3 results each; the link counts them all. The page lists every result grouped by resource, in the
   order of the global search, with a tab per resource (`&group=posts` in the address), a "See all in ..." link
   to the resource list with the same words in its table search, and an empty state. The words of the search are
   marked in bold and underlined, on the page and in the suggestions. Nothing scrolls without end: "All" pages

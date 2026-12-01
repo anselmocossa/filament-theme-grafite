@@ -18,9 +18,18 @@ use Illuminate\Support\HtmlString;
  * and closes the list with a link to the results page: "See all 18 results".
  * That link is the last group of the list, so it takes the keyboard like any
  * result, and grafite.css pins it to the bottom of the list.
+ *
+ * The list stays short, so it never scrolls: the first three groups, three
+ * results each. The link counts them all, and the page shows them all.
  */
 class GrafiteGlobalSearchProvider implements GlobalSearchProvider
 {
+    /** Groups the suggestions show. */
+    protected static int $groups = 3;
+
+    /** Results each group of the suggestions shows. */
+    protected static int $resultsPerGroup = 3;
+
     public function getResults(string $query): ?GlobalSearchResults
     {
         $results = static::inner()->getResults($query);
@@ -29,16 +38,14 @@ class GrafiteGlobalSearchProvider implements GlobalSearchProvider
             return $results;
         }
 
+        [$categories, $total] = static::shorten($results->getCategories()->all());
+
         $marked = GlobalSearchResults::make();
-        $total = 0;
 
-        foreach ($results->getCategories() as $category => $categoryResults) {
-            $categoryResults = collect($categoryResults);
-            $total += $categoryResults->count();
-
+        foreach ($categories as $category => $categoryResults) {
             $marked->category(
                 static::categoryLabel((string) $category),
-                $categoryResults->map(fn (GlobalSearchResult $result): GlobalSearchResult => Highlight::result($result, $query))->all(),
+                array_map(fn (GlobalSearchResult $result): GlobalSearchResult => Highlight::result($result, $query), $categoryResults),
             );
         }
 
@@ -48,6 +55,35 @@ class GrafiteGlobalSearchProvider implements GlobalSearchProvider
                 url: SearchResults::getUrl(['q' => trim($query)]),
             ),
         ]);
+    }
+
+    /**
+     * The first groups with their first results, and how many results there
+     * are in all.
+     *
+     * @param  array<string, mixed>  $categories
+     * @return array{0: array<string, array<int, GlobalSearchResult>>, 1: int}
+     */
+    public static function shorten(array $categories): array
+    {
+        $kept = [];
+        $total = 0;
+
+        foreach ($categories as $category => $results) {
+            $results = collect($results)->values();
+
+            if ($results->isEmpty()) {
+                continue;
+            }
+
+            $total += $results->count();
+
+            if (count($kept) < static::$groups) {
+                $kept[(string) $category] = $results->take(static::$resultsPerGroup)->all();
+            }
+        }
+
+        return [$kept, $total];
     }
 
     /**

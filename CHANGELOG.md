@@ -4,6 +4,13 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-01
+
+### Changed
+
+- The search suggestions stay short and never scroll: the first 3 groups, 3 results each. "See all 269 results"
+  still counts them all, and the results page shows them all. The list may grow up to 540px to fit them.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added
