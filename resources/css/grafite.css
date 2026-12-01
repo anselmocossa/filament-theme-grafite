@@ -1,0 +1,1858 @@
+/*
+ * Grafite for Filament v4 and v5.
+ *
+ * Plain CSS, no build step. These rules sit outside Tailwind's cascade layers,
+ * so they win over the panel theme without !important. The few !important
+ * below override colour variables that Filament writes inline on buttons.
+ * The primary colour arrives as --g-p and friends, written by GrafitePlugin
+ * in the page <head>.
+ */
+
+/* Tokens ------------------------------------------------------------------ */
+
+:root {
+    --g-canvas: #f4f4f5;
+    --g-panel: #ffffff;
+    --g-panel-ring: rgba(9, 9, 11, 0.06);
+    --g-card: #ffffff;
+    --g-card-bd: #e4e4e7;
+    --g-subtle: #fafafa;
+    --g-muted-bg: #f4f4f5;
+    --g-hover: rgba(9, 9, 11, 0.045);
+    --g-text: #09090b;
+    --g-text2: #3f3f46;
+    --g-muted: #71717a;
+    --g-faint: #a1a1aa;
+    --g-border: #e4e4e7;
+    --g-border-strong: #d4d4d8;
+    --g-line: #efeff1;
+    --g-field: #ffffff;
+    --g-field-bd: #e4e4e7;
+    --g-field-dis: #fafafa;
+    --g-field-dis-ink: #71717a;
+    --g-cb-bd: #d4d4d8;
+    --g-sh-xs: 0 1px 2px rgba(9, 9, 11, 0.05);
+    --g-sh-sm: 0 1px 3px rgba(9, 9, 11, 0.06), 0 1px 2px -1px rgba(9, 9, 11, 0.05);
+    --g-side-ink: #52525b;
+    --g-side-muted: #63636b;
+    --g-side-ic: #71717a;
+    --g-side-act-bg: #ffffff;
+    --g-side-act-ring: 0 0 0 1px rgba(9, 9, 11, 0.07), 0 1px 2px rgba(9, 9, 11, 0.06);
+    --g-dot-success: #16a34a;
+    --g-dot-warning: #d97706;
+    --g-dot-info: #2563eb;
+    --g-dot-danger: #dc2626;
+    --g-dot-gray: #a1a1aa;
+    --g-danger: #dc2626;
+    --g-danger-bd: #fecaca;
+    --g-danger-soft: #fef2f2;
+    --g-danger-ring: rgba(220, 38, 38, 0.14);
+    --g-r: 8px;
+    --g-rc: 12px;
+    --g-rs: 6px;
+}
+
+html.dark {
+    --g-canvas: #09090b;
+    --g-panel: #111113;
+    --g-panel-ring: rgba(255, 255, 255, 0.06);
+    --g-card: #18181b;
+    --g-card-bd: rgba(255, 255, 255, 0.07);
+    --g-subtle: rgba(255, 255, 255, 0.025);
+    --g-muted-bg: rgba(255, 255, 255, 0.06);
+    --g-hover: rgba(255, 255, 255, 0.05);
+    --g-text: #fafafa;
+    --g-text2: #d4d4d8;
+    --g-muted: #a1a1aa;
+    --g-faint: #71717a;
+    --g-border: rgba(255, 255, 255, 0.09);
+    --g-border-strong: rgba(255, 255, 255, 0.16);
+    --g-line: rgba(255, 255, 255, 0.06);
+    --g-field: rgba(255, 255, 255, 0.03);
+    --g-field-bd: rgba(255, 255, 255, 0.11);
+    --g-field-dis: rgba(255, 255, 255, 0.04);
+    --g-field-dis-ink: #a1a1aa;
+    --g-cb-bd: rgba(255, 255, 255, 0.2);
+    --g-sh-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --g-sh-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --g-side-ink: #a1a1aa;
+    --g-side-muted: #8b8b94;
+    --g-side-ic: #8b8b94;
+    --g-side-act-bg: rgba(255, 255, 255, 0.07);
+    --g-side-act-ring: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --g-dot-success: #22c55e;
+    --g-dot-warning: #f59e0b;
+    --g-dot-info: #60a5fa;
+    --g-dot-danger: #f87171;
+    --g-dot-gray: #71717a;
+    --g-danger: #f87171;
+    --g-danger-bd: rgba(248, 113, 113, 0.3);
+    --g-danger-soft: rgba(248, 113, 113, 0.1);
+    --g-danger-ring: rgba(248, 113, 113, 0.2);
+}
+
+/* Frame: grey canvas, the page in an inset panel ----------------------------- */
+
+.fi-body {
+    background-color: var(--g-canvas);
+}
+
+/* GrafitePlugin::roundedPanel(false) sets --g-panel-r to 0; insetPanel(false)
+ * also sets --g-panel-gap to 0 and drops the hairline and the shadow, so the
+ * panel fills the window under the topbar and only its colour sets it apart. */
+.fi-main-ctn {
+    width: auto;
+    min-width: 0;
+    margin: 0 var(--g-panel-gap, 8px) var(--g-panel-gap, 8px);
+    background-color: var(--g-panel);
+    border-radius: var(--g-panel-r, var(--g-rc));
+    box-shadow: var(--g-panel-shadow, 0 0 0 1px var(--g-panel-ring), var(--g-sh-sm));
+}
+
+.fi-body.fi-body-has-top-navigation .fi-main-ctn,
+.fi-body:not(.fi-body-has-navigation) .fi-main-ctn {
+    min-height: calc(100dvh - 56px - var(--g-panel-gap, 8px));
+}
+
+/* Filament's own page margins (16, 24, 32px), unless insetPanel(false) set
+ * --g-page-x: then the page lines up with the 16px edge of the topbar. */
+.fi-main {
+    padding-inline: var(--g-page-x, calc(var(--spacing) * 4));
+}
+
+@media (min-width: 48rem) {
+    .fi-main {
+        padding-inline: var(--g-page-x, calc(var(--spacing) * 6));
+    }
+}
+
+@media (min-width: 64rem) {
+    .fi-main {
+        padding-inline: var(--g-page-x, calc(var(--spacing) * 8));
+    }
+}
+
+@media (min-width: 64rem) {
+    /* With a sidebar, the panel sits right next to it. */
+    .fi-body.fi-body-has-navigation:not(.fi-body-has-top-navigation) .fi-main-ctn {
+        margin-inline-start: 0;
+    }
+
+    /* The topbar is 56px here, not Filament's 64px. */
+    .fi-body-has-topbar .fi-sidebar {
+        top: 56px;
+        height: calc(100dvh - 56px);
+    }
+}
+
+/* Topbar: sits on the canvas, no bar of its own ------------------------------ */
+
+.fi-topbar {
+    min-height: 56px;
+    background-color: var(--g-canvas);
+    box-shadow: none;
+}
+
+/* GrafitePlugin::brandDivider() draws the separator of the design between the
+ * logo and the top navigation: 20px tall, 12px after the logo and 10px before
+ * the first item. It hangs off the navigation, so a topbar without navigation
+ * has no separator. */
+.fi-topbar-nav-groups {
+    margin-inline-start: var(--g-brand-divider-gap, calc(var(--spacing) * 4));
+    padding-inline-start: var(--g-brand-divider-space, 2px);
+}
+
+.fi-topbar-nav-groups::before {
+    content: var(--g-brand-divider, none);
+    position: absolute;
+    top: calc(50% - 10px);
+    height: 20px;
+    width: 1px;
+    margin-inline-start: calc(var(--g-brand-divider-space, 0px) * -1);
+    background-color: var(--g-border-strong);
+}
+
+/* Top navigation as on the design: 34px items 2px apart, an 18px icon before
+ * the label, a small chevron for groups, and the current item lifted on the
+ * panel colour with the hairline ring. */
+/* The Launchpad clips the navigation (overflow: hidden) to fold spaces into
+ * "More". 4px above and below (taken back by the margin, so the topbar keeps
+ * its height) and 2px at the end keep the ring and the shadow of the current
+ * item inside the clip. */
+.fi-topbar-nav-groups {
+    column-gap: 2px;
+    padding-block: 4px;
+    margin-block: -4px;
+    padding-inline-end: 2px;
+}
+
+.fi-topbar-item-btn {
+    height: 34px;
+    padding: 0 12px;
+    column-gap: 4px;
+    border-radius: var(--g-r);
+}
+
+.fi-topbar-item-btn > .fi-topbar-item-icon {
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 4px;
+}
+
+.fi-topbar-item-label {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--g-side-ink);
+}
+
+.fi-topbar-item-btn > .fi-icon {
+    color: var(--g-side-ic);
+}
+
+.fi-topbar-item-btn > .fi-topbar-group-toggle-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--g-side-ink);
+    opacity: 0.7;
+}
+
+.fi-topbar-item-btn:hover,
+.fi-topbar-item-btn:focus-visible {
+    background-color: var(--g-hover);
+}
+
+.fi-topbar-item.fi-active .fi-topbar-item-btn {
+    background-color: var(--g-panel);
+    box-shadow: var(--g-side-act-ring);
+}
+
+.fi-topbar-item.fi-active .fi-topbar-item-label,
+.fi-topbar-item.fi-active .fi-topbar-item-btn > .fi-icon {
+    color: var(--g-text);
+}
+
+.fi-user-avatar {
+    box-shadow: 0 0 0 1px var(--g-border);
+}
+
+/* Sidebar: on the canvas, the active item is a white pill -------------------- */
+
+.fi-sidebar,
+.fi-sidebar-header {
+    background-color: var(--g-canvas);
+    box-shadow: none;
+}
+
+.fi-sidebar-item-btn {
+    border-radius: var(--g-r);
+}
+
+.fi-sidebar-item-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--g-side-ink);
+}
+
+.fi-sidebar-item-btn > .fi-icon {
+    color: var(--g-side-ic);
+}
+
+.fi-sidebar-item-btn:hover,
+.fi-sidebar-item-btn:focus-visible {
+    background-color: var(--g-hover);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--g-side-act-bg);
+    box-shadow: var(--g-side-act-ring);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--g-text);
+}
+
+.fi-sidebar-group-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--g-side-muted);
+}
+
+/* Fields: a hairline and a whisper of shadow ------------------------------------
+ * Only Tailwind's ring and shadow variables change, so Filament's own focus
+ * and error states keep working. On focus the hairline darkens and a soft
+ * 3px halo of the primary ring colour appears around it, as on the canvas.
+ */
+
+.fi-input-wrp {
+    --tw-ring-color: var(--g-field-bd);
+    --tw-shadow: var(--g-sh-xs);
+}
+
+.fi-input-wrp:not(.fi-disabled) {
+    background-color: var(--g-field);
+}
+
+.fi-input-wrp.fi-disabled {
+    background-color: var(--g-field-dis);
+    --tw-shadow: 0 0 #0000;
+}
+
+.fi-input-wrp.fi-disabled :is(input, select, textarea) {
+    color: var(--g-field-dis-ink);
+    -webkit-text-fill-color: var(--g-field-dis-ink);
+}
+
+/* Controls are 40px tall on the design, Filament's are 36px. */
+.fi-input-wrp input.fi-input:not([type='range']),
+.fi-input-wrp select.fi-select-input,
+.fi-select-input .fi-select-input-btn,
+.fi-fo-date-time-picker-display-text-input {
+    padding-block: 8px;
+}
+
+.fi-select-input div[x-ref='select'],
+.fi-select-input .fi-select-input-btn {
+    min-height: 40px;
+}
+
+.fi-input-wrp:not(.fi-disabled):not(:has(.fi-ac-action:focus)):focus-within {
+    --tw-ring-color: var(--g-focus);
+    --tw-ring-shadow: 0 0 0 1px var(--tw-ring-color);
+    --tw-shadow: 0 0 0 4px var(--g-ring);
+}
+
+.fi-input-wrp.fi-invalid {
+    --tw-ring-color: var(--g-danger);
+}
+
+.fi-input-wrp.fi-invalid:not(.fi-disabled):not(:has(.fi-ac-action:focus)):focus-within {
+    --tw-ring-color: var(--g-danger);
+    --tw-shadow: 0 0 0 4px var(--g-danger-ring);
+}
+
+/* Labels, hints and errors. */
+
+.fi-fo-field-label-content {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.fi-fo-field-label-content .fi-fo-field-label-required-mark {
+    margin-inline-start: 2px;
+    color: var(--g-danger);
+}
+
+.fi-fo-field-wrp-helper-text,
+.fi-fo-field-wrp-hint {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--g-muted);
+}
+
+.fi-fo-field-wrp-error-message {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--g-danger);
+}
+
+/* Checkboxes: hairline square, the primary colour when checked. */
+
+input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
+    background-color: var(--g-field);
+    --tw-ring-color: var(--g-cb-bd);
+    --tw-shadow: var(--g-sh-xs);
+}
+
+/* Toggle buttons: neutral buttons with a status dot, the chosen one in the
+ * primary colour. Grouped ones are joined by a hairline, as on the design. */
+
+.fi-fo-toggle-buttons .fi-btn {
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.fi-fo-toggle-buttons .fi-btn > .fi-icon {
+    display: none;
+}
+
+.fi-fo-toggle-buttons .fi-btn::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background-color: var(--g-dot, var(--g-dot-gray));
+}
+
+.fi-fo-toggle-buttons .fi-btn:not(.fi-color),
+.fi-fo-toggle-buttons .fi-btn.fi-color-gray,
+.fi-fo-toggle-buttons .fi-btn.fi-color-primary {
+    --g-dot: var(--g-dot-gray);
+}
+
+.fi-fo-toggle-buttons .fi-btn.fi-color-success {
+    --g-dot: var(--g-dot-success);
+}
+
+.fi-fo-toggle-buttons .fi-btn.fi-color-warning {
+    --g-dot: var(--g-dot-warning);
+}
+
+.fi-fo-toggle-buttons .fi-btn.fi-color-info {
+    --g-dot: var(--g-dot-info);
+}
+
+.fi-fo-toggle-buttons .fi-btn.fi-color-danger {
+    --g-dot: var(--g-dot-danger);
+}
+
+.fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    background-color: var(--g-field);
+    color: var(--g-text2);
+    --tw-ring-color: var(--g-field-bd);
+    --tw-shadow: var(--g-sh-xs);
+}
+
+.fi-fo-toggle-buttons-input:not(:checked) + .fi-btn:hover {
+    background-color: var(--g-subtle);
+}
+
+.fi-fo-toggle-buttons-input:checked + .fi-btn {
+    --bg: var(--g-p) !important;
+    --text: var(--g-on-p) !important;
+    --hover-bg: var(--g-p-hover) !important;
+    --hover-text: var(--g-on-p) !important;
+    --dark-bg: var(--g-p) !important;
+    --dark-text: var(--g-on-p) !important;
+    --dark-hover-bg: var(--g-p-hover) !important;
+    --dark-hover-text: var(--g-on-p) !important;
+    background-color: var(--g-p);
+    color: var(--g-on-p);
+}
+
+.fi-btn-group {
+    box-shadow: 0 0 0 1px var(--g-field-bd), var(--g-sh-xs);
+    border-radius: var(--g-r);
+}
+
+.fi-btn-group > .fi-btn {
+    border-radius: 0;
+}
+
+.fi-btn-group > .fi-btn:nth-child(1 of .fi-btn) {
+    border-start-start-radius: var(--g-r);
+    border-end-start-radius: var(--g-r);
+}
+
+.fi-btn-group > .fi-btn:nth-last-child(1 of .fi-btn) {
+    border-start-end-radius: var(--g-r);
+    border-end-end-radius: var(--g-r);
+}
+
+.fi-btn-group > .fi-btn:not(:nth-child(1 of .fi-btn)) {
+    box-shadow: -1px 0 0 0 var(--g-field-bd);
+}
+
+.fi-btn-group > .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    --tw-ring-color: transparent;
+    --tw-shadow: 0 0 #0000;
+}
+
+/* Rich editor: a quiet toolbar on the subtle grey. */
+
+.fi-fo-rich-editor .fi-fo-rich-editor-toolbar {
+    gap: 2px;
+    padding: 6px;
+    border-color: var(--g-line);
+    background-color: var(--g-subtle);
+    border-start-start-radius: var(--g-r);
+    border-start-end-radius: var(--g-r);
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-toolbar-group {
+    gap: 2px;
+}
+
+.fi-fo-rich-editor :is(.fi-fo-rich-editor-tool, .fi-fo-rich-editor-dropdown-tool-trigger) {
+    min-width: 32px;
+    height: 32px;
+    border-radius: var(--g-rs);
+    font-weight: 500;
+    color: var(--g-text2);
+}
+
+.fi-fo-rich-editor :is(.fi-fo-rich-editor-tool, .fi-fo-rich-editor-dropdown-tool-trigger):hover {
+    background-color: var(--g-hover);
+}
+
+.fi-fo-rich-editor :is(.fi-fo-rich-editor-tool, .fi-fo-rich-editor-dropdown-tool-trigger).fi-active {
+    background-color: var(--g-muted-bg);
+    color: var(--g-text);
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-content {
+    min-height: 96px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* Table repeater: flat rows on the card, like a list, not a card in a card. */
+
+.fi-fo-table-repeater > table {
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.fi-fo-table-repeater > table,
+.fi-fo-table-repeater > table * {
+    border-color: var(--g-line);
+}
+
+.fi-fo-table-repeater > table > thead > tr > th {
+    padding-top: 0;
+    padding-bottom: 8px;
+    border-inline: 0;
+    background-color: transparent;
+    text-align: start;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--g-muted);
+}
+
+.fi-fo-table-repeater > table > tbody > tr > td {
+    padding-block: 12px;
+}
+
+/* Item actions are quiet icons; the drag handle is the faintest. */
+.fi-fo-table-repeater .fi-fo-table-repeater-actions .fi-icon-btn .fi-icon,
+.fi-fo-repeater-item-header .fi-icon-btn .fi-icon {
+    color: var(--g-muted);
+}
+
+.fi-fo-table-repeater .fi-fo-table-repeater-actions .fi-icon-btn:hover .fi-icon {
+    color: var(--g-text2);
+}
+
+.fi-fo-table-repeater [x-sortable-handle] .fi-icon {
+    color: var(--g-faint);
+}
+
+.fi-fo-table-repeater .fi-fo-table-repeater-add {
+    justify-content: flex-start;
+}
+
+/* Global search: 240px, a small glass, the shortcut key on the right. */
+
+
+.fi-topbar .fi-global-search-field {
+    width: 240px;
+}
+
+/* GrafitePlugin::centeredSearch(): the search in the middle of the topbar (of
+ * the window, not of the space left over) and wider, half the window up to
+ * 560px, from 768px up and only when the topbar has no navigation. The sticky
+ * topbar holds the absolute box. */
+@media (min-width: 48rem) {
+    .fi-topbar:not(:has(.fi-topbar-nav-groups)) .fi-global-search-ctn {
+        position: var(--g-search-position, static);
+        inset-block: 0;
+        left: 50%;
+        translate: var(--g-search-shift, none);
+        align-items: center;
+    }
+
+    .fi-topbar:not(:has(.fi-topbar-nav-groups)) .fi-global-search-field {
+        width: var(--g-search-width, 240px);
+    }
+
+    /* The suggestions as wide as the field (Filament caps them at 384px on the
+     * right). Unset, the variables fall back to Filament's own values. */
+    .fi-topbar:not(:has(.fi-topbar-nav-groups)) .fi-global-search-results-ctn {
+        inset-inline: var(--g-search-results-inset, revert-layer);
+        width: var(--g-search-results-width, revert-layer);
+        max-width: var(--g-search-results-max, revert-layer);
+    }
+}
+
+.fi-global-search-field .fi-input-wrp-prefix > .fi-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--g-muted);
+}
+
+.fi-global-search-field .fi-input {
+    font-size: 14px;
+}
+
+.fi-global-search-field .fi-input::placeholder {
+    color: var(--g-muted);
+}
+
+.fi-global-search-field .fi-input-wrp-suffix {
+    padding-inline-end: 6px;
+}
+
+.fi-global-search-field .fi-input-wrp-label {
+    padding: 4px 6px;
+    border-radius: 5px;
+    background-color: var(--g-subtle);
+    box-shadow: inset 0 0 0 1px var(--g-border);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--g-muted);
+}
+
+/* Search suggestions as a command list: a card with the hairline and a soft
+ * shadow, small grey group titles that stay on top while scrolling, rows with
+ * no rules between them and a rounded fill on hover, the details on one line,
+ * and the Enter key shown on the row picked with the keyboard. */
+.fi-global-search-results-ctn {
+    margin-top: 6px;
+    border-radius: var(--g-rc);
+    background-color: var(--g-card);
+    box-shadow:
+        0 0 0 1px var(--g-border),
+        0 12px 32px -8px rgba(9, 9, 11, 0.14),
+        0 4px 8px -4px rgba(9, 9, 11, 0.06);
+}
+
+html.dark .fi-global-search-results-ctn {
+    box-shadow:
+        0 0 0 1px var(--g-border),
+        0 16px 40px -8px rgba(0, 0, 0, 0.6);
+}
+
+.fi-global-search-results {
+    padding: 4px 6px 6px;
+}
+
+.fi-global-search-results > *,
+.fi-global-search-result-group-results > * {
+    border-width: 0;
+}
+
+.fi-global-search-result-group + .fi-global-search-result-group {
+    margin-top: 4px;
+}
+
+.fi-global-search-result-group-header {
+    position: sticky;
+    top: 0;
+    margin-inline: -6px;
+    padding: 8px 16px 6px;
+    border-width: 0;
+    background-color: var(--g-card);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--g-muted);
+}
+
+/* A short fade under the title, so the rows scrolling under it do not touch it. */
+.fi-global-search-result-group-header::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 6px;
+    background-image: linear-gradient(var(--g-card), transparent);
+    pointer-events: none;
+}
+
+.fi-global-search-result {
+    position: relative;
+    border-radius: var(--g-r);
+}
+
+.fi-global-search-result:hover,
+.fi-global-search-result:focus-within {
+    background-color: var(--g-hover);
+}
+
+.fi-global-search-result-link {
+    padding: 8px 44px 8px 10px;
+}
+
+.fi-global-search-result.fi-global-search-result-has-actions .fi-global-search-result-link {
+    padding-bottom: 4px;
+}
+
+.fi-global-search-result-heading {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--g-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fi-global-search-result-details {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 6px;
+    margin-top: 1px;
+}
+
+.fi-global-search-result-detail {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--g-muted);
+}
+
+.fi-global-search-result-detail + .fi-global-search-result-detail::before {
+    content: '·';
+    margin-inline-end: 6px;
+    color: var(--g-faint);
+}
+
+.fi-global-search-result-detail-label {
+    font-weight: 400;
+    color: var(--g-faint);
+}
+
+.fi-global-search-result-link:focus-visible::after {
+    content: '↵';
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 10px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background-color: var(--g-subtle);
+    box-shadow: inset 0 0 0 1px var(--g-border);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--g-muted);
+}
+
+.fi-global-search-result-actions {
+    margin-top: 0;
+    padding: 4px 10px 8px;
+    column-gap: 8px;
+}
+
+.fi-global-search-no-results-message {
+    padding: 20px 16px;
+    font-size: 13px;
+    color: var(--g-muted);
+    text-align: center;
+}
+
+/* Page header ---------------------------------------------------------------- */
+
+.fi-header-heading {
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--g-text);
+}
+
+.fi-header-subheading {
+    font-size: 14px;
+    color: var(--g-muted);
+}
+
+.fi-breadcrumbs ol,
+.fi-breadcrumbs ol li {
+    column-gap: 6px;
+}
+
+.fi-breadcrumbs ol li {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--g-muted);
+}
+
+.fi-breadcrumbs ol li:last-child {
+    font-weight: 500;
+    color: var(--g-text2);
+}
+
+.fi-breadcrumbs ol li .fi-icon {
+    width: 12px;
+    height: 12px;
+    color: var(--g-faint);
+}
+
+/* Cards: a 1px line and a whisper of shadow ---------------------------------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    background-color: var(--g-card);
+    box-shadow: 0 0 0 1px var(--g-card-bd), var(--g-sh-xs);
+}
+
+.fi-section-header-heading {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.fi-section-header-description {
+    font-size: 13.5px;
+    color: var(--g-muted);
+}
+
+.fi-section > .fi-section-content-ctn,
+.fi-section-footer {
+    border-color: var(--g-line);
+}
+
+/* Tables --------------------------------------------------------------------- */
+
+.fi-ta-ctn,
+.fi-ta-ctn * {
+    border-color: var(--g-line);
+}
+
+.fi-ta-table {
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-ta-table > thead > tr {
+    background-color: var(--g-subtle);
+}
+
+.fi-ta-header-cell {
+    padding-block: 11px;
+    font-size: 12.5px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--g-muted);
+}
+
+.fi-ta-header-cell.fi-ta-header-cell-sorted {
+    color: var(--g-text2);
+}
+
+.fi-ta-header-cell .fi-icon {
+    width: 13px;
+    height: 13px;
+}
+
+.fi-ta-table > thead > tr > :is(th, td):has(.fi-checkbox-input) {
+    padding-block: 0;
+}
+
+/* The checkbox column starts 20px in, the toolbar and footer 16px. */
+.fi-ta-table :is(th, td):first-child:has(.fi-checkbox-input) {
+    padding-inline-start: 20px;
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar {
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar > * {
+    column-gap: 8px;
+}
+
+.fi-ta-ctn .fi-ta-search-field {
+    width: 320px;
+    max-width: 100%;
+}
+
+/* Toolbar icon buttons (filters, columns) are bordered squares. */
+.fi-ta-header-toolbar .fi-icon-btn {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border-radius: var(--g-r);
+    background-color: var(--g-field);
+    box-shadow: 0 0 0 1px var(--g-field-bd), var(--g-sh-xs);
+    color: var(--g-text2);
+}
+
+.fi-ta-header-toolbar .fi-icon-btn:hover {
+    background-color: var(--g-subtle);
+}
+
+.fi-ta-header-toolbar .fi-icon-btn .fi-icon {
+    color: var(--g-text2);
+}
+
+.fi-ta-header-toolbar .fi-icon-btn .fi-icon-btn-badge-ctn .fi-badge {
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: var(--g-p);
+    color: var(--g-on-p);
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.fi-ta-text-item.fi-font-mono {
+    font-size: 13px;
+}
+
+.fi-ta-row.fi-clickable:hover,
+.fi-ta-row.fi-striped {
+    background-color: var(--g-subtle);
+}
+
+.fi-ta-row.fi-selected:not(.fi-striped) {
+    background-color: var(--g-sel);
+}
+
+.fi-ta-row.fi-selected > :first-child::before {
+    display: none;
+}
+
+/* Row actions: a quiet icon. */
+.fi-ta-actions .fi-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--g-r);
+}
+
+.fi-ta-actions .fi-icon-btn .fi-icon {
+    color: var(--g-muted);
+}
+
+.fi-ta-actions .fi-icon-btn:hover {
+    background-color: var(--g-hover);
+}
+
+.fi-ta-ctn .fi-ta-selection-indicator {
+    min-height: 48px;
+    padding: 8px 16px;
+    background-color: var(--g-subtle);
+    font-size: 13.5px;
+}
+
+.fi-ta-ctn .fi-ta-selection-indicator > :first-child {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--g-text2);
+}
+
+.fi-ta-ctn .fi-ta-selection-indicator .fi-link {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--g-text);
+    text-decoration: underline;
+    text-decoration-color: var(--g-border);
+    text-underline-offset: 4px;
+}
+
+/* Pagination: counts on the left; per page and loose page buttons on the
+ * right, the current page lifted like a field. */
+
+.fi-ta-ctn .fi-pagination {
+    grid-template-columns: 1fr auto auto;
+    column-gap: 16px;
+    font-size: 13.5px;
+}
+
+.fi-pagination .fi-pagination-overview {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--g-muted);
+}
+
+.fi-pagination .fi-pagination-items {
+    gap: 4px;
+    background-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.fi-pagination .fi-pagination-item {
+    border-inline: 0;
+}
+
+.fi-pagination .fi-pagination-item .fi-pagination-item-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--g-r);
+}
+
+.fi-pagination .fi-pagination-item-btn .fi-pagination-item-label {
+    padding: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--g-text2);
+}
+
+.fi-pagination .fi-pagination-item-btn:enabled:hover {
+    background-color: var(--g-hover);
+}
+
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background-color: var(--g-field);
+    box-shadow: 0 0 0 1px var(--g-field-bd), var(--g-sh-xs);
+}
+
+.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-label {
+    color: var(--g-text);
+}
+
+.fi-pagination .fi-pagination-item.fi-disabled .fi-pagination-item-label {
+    color: var(--g-faint);
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp {
+    min-height: 32px;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select :is(select, .fi-input-wrp-label) {
+    padding-block: 4px;
+    font-size: 13.5px;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp-label {
+    color: var(--g-muted);
+}
+
+/* Status badges: neutral pill with a coloured dot ---------------------------- */
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge {
+    --g-dot: var(--color-500, var(--g-dot-gray));
+    gap: 6px;
+    min-height: 24px;
+    padding: 0 9px 0 8px;
+    border-radius: 999px;
+    background-color: var(--g-card);
+    color: var(--g-text2);
+    box-shadow: inset 0 0 0 1px var(--g-border);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+/* The dot replaces the badge icon, as on the design. */
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge > .fi-icon {
+    display: none;
+}
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background-color: var(--g-dot);
+}
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge.fi-color-success {
+    --g-dot: var(--g-dot-success);
+}
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge.fi-color-warning {
+    --g-dot: var(--g-dot-warning);
+}
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge.fi-color-info {
+    --g-dot: var(--g-dot-info);
+}
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge.fi-color-danger {
+    --g-dot: var(--g-dot-danger);
+}
+
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge:not(.fi-color),
+:is(.fi-ta-cell, .fi-in-entry) .fi-badge.fi-color-gray {
+    --g-dot: var(--g-dot-gray);
+}
+
+/* Infolist entries: a quiet label over the value. */
+
+.fi-in-entry .fi-in-entry-label {
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--g-muted);
+}
+
+/* Buttons -------------------------------------------------------------------- */
+
+.fi-btn {
+    border-radius: var(--g-r);
+    font-weight: 500;
+}
+
+/* 40px with a 16px icon, as on the design. */
+.fi-btn.fi-size-md {
+    gap: 8px;
+    padding: 10px 14px;
+}
+
+.fi-btn.fi-size-md > .fi-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Grey buttons are white fields with a hairline. */
+.fi-btn.fi-color-gray:not(.fi-outlined):not(label) {
+    background-color: var(--g-field);
+    color: var(--g-text);
+    box-shadow: 0 0 0 1px var(--g-field-bd), var(--g-sh-xs);
+}
+
+.fi-btn.fi-color-gray:not(.fi-outlined):not(label):hover {
+    background-color: var(--g-subtle);
+}
+
+/* Form actions: Cancel then Save, on the right, over a hairline. */
+.fi-page .fi-sc-actions[id$='form-actions'] {
+    padding-top: 24px;
+    border-top: 1px solid var(--g-line);
+}
+
+.fi-page .fi-sc-actions[id$='form-actions'] > .fi-ac {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label) {
+    --bg: var(--g-p) !important;
+    --text: var(--g-on-p) !important;
+    --hover-bg: var(--g-p-hover) !important;
+    --hover-text: var(--g-on-p) !important;
+    --dark-bg: var(--g-p) !important;
+    --dark-text: var(--g-on-p) !important;
+    --dark-hover-bg: var(--g-p-hover) !important;
+    --dark-hover-text: var(--g-on-p) !important;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not(:focus-visible) {
+    box-shadow: var(--g-sh-xs);
+}
+
+/* Destructive actions on the page are outlined: red stays rare. Only the
+ * confirmation inside a modal keeps the solid red. */
+:is(.fi-header, .fi-section-header, .fi-ta-header-toolbar, .fi-sc-actions) .fi-btn.fi-color-danger:not(.fi-outlined):not(label) {
+    --bg: var(--g-field) !important;
+    --text: var(--g-danger) !important;
+    --hover-bg: var(--g-danger-soft) !important;
+    --hover-text: var(--g-danger) !important;
+    --dark-bg: var(--g-field) !important;
+    --dark-text: var(--g-danger) !important;
+    --dark-hover-bg: var(--g-danger-soft) !important;
+    --dark-hover-text: var(--g-danger) !important;
+}
+
+:is(.fi-header, .fi-section-header, .fi-ta-header-toolbar, .fi-sc-actions) .fi-btn.fi-color-danger:not(.fi-outlined):not(label):not(:focus-visible) {
+    box-shadow: 0 0 0 1px var(--g-danger-bd), var(--g-sh-xs);
+}
+
+/* Tabs: a segmented control ------------------------------------------------- */
+
+/* On the left, as wide as its tabs, not centred. */
+.fi-tabs:not(.fi-contained):not(.fi-vertical) {
+    width: fit-content;
+    margin-inline: 0;
+    align-self: flex-start;
+}
+
+.fi-tabs:not(.fi-contained) {
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background-color: var(--g-muted-bg);
+    box-shadow: none;
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item {
+    height: 32px;
+    gap: 8px;
+    border-radius: 7px;
+    padding: 0 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item:not(.fi-active):hover {
+    background-color: transparent;
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background-color: var(--g-panel);
+    box-shadow: var(--g-side-act-ring);
+}
+
+/* The count next to a tab is plain figures, not a pill. */
+.fi-tabs-item .fi-badge {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 12.5px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-faint);
+}
+
+.fi-tabs-item.fi-active .fi-badge {
+    color: var(--g-muted);
+}
+
+.fi-tabs-item-label {
+    color: var(--g-muted);
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active > .fi-icon {
+    color: var(--g-text);
+}
+
+/* Stats ---------------------------------------------------------------------- */
+
+/* Label, figure with a small unit, then the change as a soft pill followed by
+ * what it is compared with:
+ *
+ *     Stat::make('Revenue', new HtmlString('86,420 <small>MT</small>'))
+ *         ->description(new HtmlString('<strong>+12.4%</strong> vs yesterday'))
+ *         ->descriptionColor('success')
+ *
+ * A coloured description without <strong> becomes a pill as a whole.
+ */
+
+.fi-wi-stats-overview-stat {
+    padding: 20px 22px;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-content {
+    row-gap: 8px;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-size: 13.5px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--g-muted);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--g-text);
+}
+
+.fi-wi-stats-overview-stat-value small {
+    margin-inline-start: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--g-muted);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description,
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description.fi-color {
+    margin-top: 2px;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+    color: var(--g-muted);
+}
+
+.fi-wi-stats-overview-stat-description > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fi-wi-stats-overview-stat-description strong,
+.fi-wi-stats-overview-stat-description.fi-color:not(.fi-color-gray) > span:not(:has(strong)) {
+    height: 20px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--g-rs);
+    background-color: var(--color-50, var(--g-muted-bg));
+    color: var(--color-700, var(--g-text2));
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+html.dark .fi-wi-stats-overview-stat-description strong,
+html.dark .fi-wi-stats-overview-stat-description.fi-color:not(.fi-color-gray) > span:not(:has(strong)) {
+    background-color: color-mix(in srgb, var(--color-400, #a1a1aa) 10%, transparent);
+    color: var(--color-400, var(--g-text2));
+}
+
+.fi-wi-stats-overview-stat-description.fi-color-gray strong {
+    background-color: var(--g-muted-bg);
+    color: var(--g-text2);
+}
+
+.fi-wi-stats-overview-stat-description > .fi-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* With ->chart([...]) the line runs along the bottom edge, below the change,
+ * in the chart colour (grey when none is set) over a faint fill. Give it the
+ * same colour as the description so the pill and the line tell one story. */
+
+.fi-wi-stats-overview-stat:has(.fi-wi-stats-overview-stat-chart) {
+    padding-bottom: 60px;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart {
+    height: 44px;
+    border-radius: 0 0 var(--g-rc) var(--g-rc);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart > canvas {
+    height: 44px;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-stats-overview-stat-chart-border-color {
+    color: var(--color-600, var(--g-muted));
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-stats-overview-stat-chart-bg-color {
+    color: color-mix(in srgb, var(--color-500, var(--g-muted)) 9%, transparent);
+}
+
+html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-stats-overview-stat-chart-border-color {
+    color: var(--color-400, var(--g-muted));
+}
+
+html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-stats-overview-stat-chart-bg-color {
+    color: color-mix(in srgb, var(--color-400, var(--g-muted)) 12%, transparent);
+}
+
+/* Launchpad (anselmocossa/filament-launchpad) --------------------------------
+ * The tiles read --lp-* variables. :root:root outranks the plugin's own
+ * :root and html.dark blocks, and the --g-* values already switch with the mode.
+ */
+
+:root:root {
+    --lp-surface: var(--g-card);
+    --lp-border: var(--g-card-bd);
+    --lp-text: var(--g-text);
+    --lp-muted: var(--g-muted);
+    --lp-badge-bg: var(--g-p);
+    --lp-badge-text: var(--g-on-p);
+    --lp-hover-border: var(--g-border-strong);
+    --lp-icon-muted: var(--g-faint);
+    --lp-icon-strong: var(--g-text2);
+    --lp-tile-icon: var(--g-text2);
+    --lp-shadow: 0 0 0 1px var(--g-card-bd), var(--g-sh-xs);
+    --lp-shadow-hover: 0 0 0 1px var(--g-border-strong), 0 4px 10px -4px rgba(9, 9, 11, 0.12);
+}
+
+/* The Launchpad sub-menu (subNavigation()): the spaces in a bar at the top of
+ * the page panel, on the panel colour with a hairline under it, the items in
+ * line with the page. It sticks under the 56px topbar (the Launchpad writes
+ * Filament's 4rem inline, hence !important). The brand divider belongs to the
+ * topbar, not to this bar. */
+.fi-launchpad-bar-ctn {
+    top: 56px !important;
+}
+
+.fi-topbar.fi-launchpad-bar {
+    padding-inline: var(--g-page-x, calc(var(--spacing) * 4));
+    background-color: var(--g-panel);
+    border-radius: var(--g-panel-r, var(--g-rc)) var(--g-panel-r, var(--g-rc)) 0 0;
+    box-shadow: inset 0 -1px 0 var(--g-border);
+}
+
+@media (min-width: 48rem) {
+    .fi-topbar.fi-launchpad-bar {
+        padding-inline: var(--g-page-x, calc(var(--spacing) * 6));
+    }
+}
+
+@media (min-width: 64rem) {
+    .fi-topbar.fi-launchpad-bar {
+        padding-inline: var(--g-page-x, calc(var(--spacing) * 8));
+    }
+}
+
+.fi-launchpad-bar .fi-topbar-nav-groups {
+    margin-inline-start: 0;
+    padding-inline-start: 2px;
+}
+
+.fi-launchpad-bar .fi-topbar-nav-groups::before {
+    content: none;
+}
+
+/* The spaces menu (☰) as the "collapse" button of the design: a 40px square,
+ * no fill until hovered, a 20px icon in the muted grey. The icon itself comes
+ * through the launchpad::spaces-menu alias (GrafitePlugin::iconAliases()). */
+.fi-launchpad-bar-menu .fi-topbar-item-btn,
+.fi-launchpad-topbar-menu .fi-topbar-item-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    column-gap: 0;
+    justify-content: center;
+}
+
+.fi-launchpad-bar-menu .fi-topbar-item-btn > .fi-topbar-item-icon,
+.fi-launchpad-topbar-menu .fi-topbar-item-btn > .fi-topbar-item-icon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    color: var(--g-muted);
+}
+
+/* Search results page (GrafitePlugin::searchResultsPage()) --------------------
+ * Enter in the global search opens every result: a segmented control with a tab
+ * per resource, then each resource as a title row and its results as plain rows,
+ * no box around the group. Launchpad cards show as their own tiles. The words of
+ * the search are marked in bold and underlined, here and in the suggestions.
+ */
+
+mark.g-hit {
+    background-color: transparent;
+    color: var(--g-text);
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-color: var(--g-faint);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.g-search {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.g-search-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background-color: var(--g-muted-bg);
+}
+
+.g-search-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--g-side-ink);
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.g-search-tab.g-is-active {
+    background-color: var(--g-card);
+    box-shadow: var(--g-side-act-ring);
+    color: var(--g-text);
+}
+
+.g-search-tab:focus-visible,
+.g-search-row:focus-visible,
+.g-search-see-all:focus-visible {
+    outline: 2px solid var(--g-focus);
+    outline-offset: 1px;
+}
+
+.g-search-tab-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 5px;
+    background-color: var(--g-card);
+    color: var(--g-side-ink);
+    font-size: 11.5px;
+    line-height: 16px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.g-search-tab.g-is-active .g-search-tab-count {
+    background-color: var(--g-muted-bg);
+    color: var(--g-text2);
+}
+
+.g-search-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.g-search-group-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-inline-start: 14px;
+}
+
+.g-search-group-header > .g-search-group-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--g-muted);
+}
+
+.g-search-group-heading {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.g-search-group-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: var(--g-rs);
+    background-color: var(--g-muted-bg);
+    color: var(--g-text2);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.g-search-see-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    margin-inline-start: auto;
+    padding: 0 10px;
+    border-radius: var(--g-r);
+    color: var(--g-muted);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.g-search-see-all:hover {
+    background-color: var(--g-hover);
+    color: var(--g-text);
+}
+
+.g-search-see-all > .fi-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* "More": the groups past the fourth tab, in a dropdown. */
+.g-search-tabs > .fi-dropdown {
+    display: inline-flex;
+}
+
+.g-search-tab-more > .g-search-tab-chevron {
+    width: 14px;
+    height: 14px;
+    margin-inline-start: -2px;
+    color: var(--g-muted);
+}
+
+/* "Show 45 more" under a group in "All": opens the group's tab. */
+.g-search-more {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--g-r);
+    background-color: transparent;
+    color: var(--g-muted);
+    font: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.g-search-more:hover {
+    background-color: var(--g-hover);
+    color: var(--g-text);
+}
+
+.g-search-more:focus-visible {
+    outline: 2px solid var(--g-focus);
+    outline-offset: 1px;
+}
+
+.g-search-more > .fi-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.g-search-pagination {
+    margin-top: -8px;
+}
+
+/* "All" pages groups, not results: Filament's "Showing 1 to 3 of 13 results"
+ * would count the wrong thing, and the tabs already give the counts. */
+.g-search-pagination-groups .fi-pagination-overview {
+    visibility: hidden;
+}
+
+.g-search-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.g-search-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border-radius: var(--g-r);
+    color: var(--g-text);
+    text-decoration: none;
+}
+
+.g-search-row:hover {
+    background-color: var(--g-hover);
+}
+
+.g-search-row-text {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+    row-gap: 2px;
+    min-width: 0;
+}
+
+.g-search-row-title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.g-search-row-details {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--g-muted);
+}
+
+.g-search-row-detail {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.g-search-row-detail + .g-search-row-detail::before {
+    content: '·';
+}
+
+.g-search-row-value {
+    color: var(--g-text2);
+}
+
+.g-search-row > .g-search-row-chevron {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--g-faint);
+}
+
+.g-search-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+    padding-top: 4px;
+}
+
+.g-search-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.g-search-tile-places {
+    padding: 0 2px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--g-muted);
+}
+
+.g-search-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--g-muted);
+}
+
+.g-search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 24px;
+    border-radius: var(--g-rc);
+    background-color: var(--g-card);
+    box-shadow: 0 0 0 1px var(--g-border), var(--g-sh-xs);
+    text-align: center;
+}
+
+.g-search-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background-color: var(--g-muted-bg);
+    color: var(--g-muted);
+}
+
+.g-search-empty-icon > .fi-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.g-search-empty-heading {
+    margin: 16px 0 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.g-search-empty-text {
+    margin: 4px 0 0;
+    max-width: 420px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--g-muted);
+}
+
+.g-search-empty-icon + .g-search-empty-text {
+    margin-top: 16px;
+}
+
+.g-search-empty-action {
+    margin-top: 20px;
+}
+
+/* The link to the results page closes the suggestions: pinned to the bottom of
+ * the list, on a soft fill under a hairline, with the Enter key on the right.
+ * It is the last group of the list (GrafiteGlobalSearchProvider), its title hidden. */
+.fi-global-search-result-group:has(.g-search-all) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 4px -6px -6px;
+    border-top: 1px solid var(--g-line);
+    background-color: var(--g-card);
+}
+
+.fi-global-search-result-group:has(.g-search-all) > .fi-global-search-result-group-header {
+    display: none;
+}
+
+.fi-global-search-result:has(.g-search-all) {
+    border-radius: 0;
+    background-color: var(--g-hover);
+}
+
+.fi-global-search-result:has(.g-search-all):hover,
+.fi-global-search-result:has(.g-search-all):focus-within {
+    background-color: var(--g-muted-bg);
+}
+
+.fi-global-search-result-link:has(.g-search-all) {
+    padding: 0 12px 0 16px;
+}
+
+.fi-global-search-result-link:has(.g-search-all)::after {
+    content: none;
+}
+
+.fi-global-search-result-heading:has(.g-search-all) {
+    overflow: visible;
+    white-space: normal;
+}
+
+.g-search-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.g-search-all-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--g-muted);
+}
+
+.g-search-all-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.g-search-all-key {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--g-border);
+    background-color: var(--g-card);
+    color: var(--g-text2);
+    font-family: var(--mono-font-family, ui-monospace, monospace);
+    font-size: 12px;
+    font-weight: 500;
+}

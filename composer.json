@@ -1,0 +1,60 @@
+{
+    "name": "anselmocossa/filament-theme-grafite",
+    "description": "Grafite: a calm, neutral theme for Filament v4 and v5 panels. Charcoal primary, hairlines instead of heavy shadows, Geist, an inset content panel. Works with or without anselmocossa/filament-launchpad.",
+    "keywords": [
+        "filament",
+        "filament-plugin",
+        "filament-theme",
+        "laravel",
+        "theme"
+    ],
+    "homepage": "https://github.com/anselmocossa/filament-theme-grafite",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Anselmo Cossa",
+            "email": "anselmo.cossa@enh.co.mz",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0|^5.0",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "pestphp/pest": "^3.0|^4.0"
+    },
+    "suggest": {
+        "anselmocossa/filament-launchpad": "^1.18, to show Launchpad cards as their tiles on the search results page"
+    },
+    "autoload": {
+        "psr-4": {
+            "Filament\\Grafite\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Filament\\Grafite\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest --no-coverage",
+        "lint": "vendor/bin/pint"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Filament\\Grafite\\GrafiteServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
