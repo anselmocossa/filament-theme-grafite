@@ -69,6 +69,15 @@ GrafitePlugin::make()
   [Launchpad](https://github.com/anselmocossa/filament-launchpad) 1.18 or later on the panel, Launchpad cards show
   as their real tiles, with the places where each card sits under it. Off by default.
 
+## Small screens
+
+- Below 768px the topbar keeps one row down to 320px: the global search shrinks and drops the shortcut key, and
+  the separator of `brandDivider()` hides once the top navigation folds into its menu.
+- Toggle buttons, grouped or inline, are one box with the choices joined by the hairline. Below 768px they stack
+  into one list, a choice per line, full width.
+- Below 640px the tabs go on to a second row, the table search shrinks beside its buttons and the rich editor
+  tools wrap one by one, so nothing runs past the edge.
+
 ## Stats
 
 A stat reads as label, figure, then the change. Put the unit in `<small>` and the change in `<strong>`:

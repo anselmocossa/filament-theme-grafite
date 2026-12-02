@@ -4,6 +4,23 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-02
+
+### Changed
+
+- Inline toggle buttons that are not grouped look grouped: one box, the choices joined by the hairline, like
+  `grouped()` ones. Below 768px both stack into one list, a choice per line, full width.
+- The spaces menu of Launchpad 1.19 in the topbar (`compactMenu()`) has the look of the one in the bar: a 40px
+  button with the 20px grey icon.
+
+### Fixed
+
+- Small screens: nothing runs past the edge any more. Below 768px the global search gives up the room the menu,
+  the user menu and a scrollbar need, and drops the shortcut key, so the topbar keeps one row down to 320px; the
+  separator of `brandDivider()` hides once the top navigation folds into its menu. Below 640px the tabs go on to a
+  second row, the table search shrinks beside its buttons (320px stays the most), and the rich editor tools wrap
+  one by one.
+
 ## [0.2.1] - 2026-12-01
 
 ### Changed

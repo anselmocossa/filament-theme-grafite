@@ -172,6 +172,14 @@ html.dark {
     background-color: var(--g-border-strong);
 }
 
+/* Below 768px the Launchpad folds its top navigation into the ☰ and puts it
+ * before the logo: there is nothing after the logo to separate, so no line. */
+@media (width < 48rem) {
+    .fi-launchpad-topbar-navigation::before {
+        content: none;
+    }
+}
+
 /* Top navigation as on the design: 34px items 2px apart, an 18px icon before
  * the label, a small chevron for groups, and the current item lifted on the
  * panel colour with the hairline ring. */
@@ -463,6 +471,94 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
     --tw-shadow: 0 0 #0000;
 }
 
+/* Inline toggle buttons that are not grouped look grouped all the same: one
+ * box, the choices joined by the hairline, so every choice looks alike. */
+.fi-fo-toggle-buttons.fi-inline {
+    gap: 0;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: var(--g-r);
+    box-shadow: 0 0 0 1px var(--g-field-bd), var(--g-sh-xs);
+}
+
+.fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn > .fi-btn {
+    border-radius: 0;
+}
+
+.fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn > .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    --tw-ring-color: transparent;
+    --tw-shadow: 0 0 #0000;
+}
+
+.fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn:first-child > .fi-btn {
+    border-start-start-radius: var(--g-r);
+    border-end-start-radius: var(--g-r);
+}
+
+.fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn:last-child > .fi-btn {
+    border-start-end-radius: var(--g-r);
+    border-end-end-radius: var(--g-r);
+}
+
+.fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn:not(:first-child) > .fi-btn {
+    box-shadow: -1px 0 0 0 var(--g-field-bd);
+}
+
+/* Below 768px a row of toggle buttons runs past the field (five leave types
+ * are ~640px), so they stack: one per line, full width, the label on the left,
+ * the hairline between them on top. */
+@media (width < 48rem) {
+    .fi-btn-group.fi-fo-toggle-buttons {
+        grid-auto-flow: row;
+        width: 100%;
+    }
+
+    .fi-btn-group.fi-fo-toggle-buttons > .fi-btn {
+        justify-content: flex-start;
+        border-radius: 0;
+    }
+
+    .fi-btn-group.fi-fo-toggle-buttons > .fi-btn:nth-child(1 of .fi-btn) {
+        border-radius: var(--g-r) var(--g-r) 0 0;
+    }
+
+    .fi-btn-group.fi-fo-toggle-buttons > .fi-btn:nth-last-child(1 of .fi-btn) {
+        border-radius: 0 0 var(--g-r) var(--g-r);
+    }
+
+    .fi-btn-group.fi-fo-toggle-buttons > .fi-btn:not(:nth-child(1 of .fi-btn)) {
+        box-shadow: 0 -1px 0 0 var(--g-field-bd);
+    }
+
+    .fi-fo-toggle-buttons.fi-inline {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn,
+    .fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn > .fi-btn {
+        width: 100%;
+    }
+
+    .fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn > .fi-btn {
+        justify-content: flex-start;
+        border-radius: 0;
+    }
+
+    .fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn:first-child > .fi-btn {
+        border-radius: var(--g-r) var(--g-r) 0 0;
+    }
+
+    .fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn:last-child > .fi-btn {
+        border-radius: 0 0 var(--g-r) var(--g-r);
+    }
+
+    .fi-fo-toggle-buttons.fi-inline > .fi-fo-toggle-buttons-btn-ctn:not(:first-child) > .fi-btn {
+        box-shadow: 0 -1px 0 0 var(--g-field-bd);
+    }
+}
+
 /* Rich editor: a quiet toolbar on the subtle grey. */
 
 .fi-fo-rich-editor .fi-fo-rich-editor-toolbar {
@@ -476,6 +572,14 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
 
 .fi-fo-rich-editor .fi-fo-rich-editor-toolbar-group {
     gap: 2px;
+}
+
+/* On a phone the first group (bold to link, seven tools) is wider than the
+ * toolbar: the groups let go of their tools, which wrap one by one. */
+@media (width < 40rem) {
+    .fi-fo-rich-editor .fi-fo-rich-editor-toolbar-group {
+        display: contents;
+    }
 }
 
 .fi-fo-rich-editor :is(.fi-fo-rich-editor-tool, .fi-fo-rich-editor-dropdown-tool-trigger) {
@@ -553,6 +657,19 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
 
 .fi-topbar .fi-global-search-field {
     width: 240px;
+}
+
+/* On a phone the field gives up what the ☰, the user menu, the gaps and a
+ * scrollbar need (10rem), so the topbar keeps one row down to 320px. No
+ * keyboard there, so no shortcut key in the field either. */
+@media (width < 48rem) {
+    .fi-topbar .fi-global-search-field {
+        width: min(240px, calc(100vw - 10rem));
+    }
+
+    .fi-topbar .fi-global-search-field .fi-input-wrp-suffix {
+        display: none;
+    }
 }
 
 /* GrafitePlugin::centeredSearch(): the search in the middle of the topbar (of
@@ -867,6 +984,18 @@ html.dark .fi-global-search-results-ctn {
     max-width: 100%;
 }
 
+/* The field and the filter buttons beside it never get wider than the
+ * toolbar: on a phone the field gives up the room (320px is the most). */
+.fi-ta-header-toolbar > div:has(> .fi-ta-search-field) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fi-ta-header-toolbar > div > .fi-ta-search-field {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
 /* Toolbar icon buttons (filters, columns) are bordered squares. */
 .fi-ta-header-toolbar .fi-icon-btn {
     width: 40px;
@@ -1164,6 +1293,14 @@ html.dark .fi-global-search-results-ctn {
     align-self: flex-start;
 }
 
+/* On a phone the tabs go on to a second row instead of hiding past the edge. */
+@media (width < 40rem) {
+    .fi-tabs:not(.fi-contained):not(.fi-vertical) {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+}
+
 .fi-tabs:not(.fi-contained) {
     gap: 2px;
     padding: 3px;
@@ -1396,11 +1533,13 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
     content: none;
 }
 
-/* The spaces menu (☰) as the "collapse" button of the design: a 40px square,
+/* The spaces menu (☰) as the "collapse" button of the design, in the bar and in
+ * the topbar on small screens (Launchpad compactMenu()): a 40px square,
  * no fill until hovered, a 20px icon in the muted grey. The icon itself comes
  * through the launchpad::spaces-menu alias (GrafitePlugin::iconAliases()). */
 .fi-launchpad-bar-menu .fi-topbar-item-btn,
-.fi-launchpad-topbar-menu .fi-topbar-item-btn {
+.fi-launchpad-topbar-menu .fi-topbar-item-btn,
+.fi-launchpad-compact-menu .fi-topbar-item-btn {
     width: 40px;
     height: 40px;
     padding: 0;
@@ -1409,7 +1548,8 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
 }
 
 .fi-launchpad-bar-menu .fi-topbar-item-btn > .fi-topbar-item-icon,
-.fi-launchpad-topbar-menu .fi-topbar-item-btn > .fi-topbar-item-icon {
+.fi-launchpad-topbar-menu .fi-topbar-item-btn > .fi-topbar-item-icon,
+.fi-launchpad-compact-menu .fi-topbar-item-btn > .fi-topbar-item-icon {
     width: 20px;
     height: 20px;
     margin: 0;
