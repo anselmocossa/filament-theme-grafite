@@ -4,6 +4,45 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+
+- `themes()`: Settings > Themes, the colours of each panel edited in the panel, without code. A migration adds `grafite_themes`, `grafite_panel_themes` and `grafite_user_themes`, with the
+  built-in Grafite as the first theme (it keeps `primaryColor()` and can only be duplicated).
+- The list of themes: thumbnails, colours, the panels that open with each one, state, people who picked it, and
+  above it the theme of each panel with "Choice in Appearance" per panel. New theme and Duplicate start a draft.
+- The theme editor with a live preview of the panel and of the sign-in screen: name, Available in Appearance,
+  the panels that open with the theme, and per mode the primary and secondary colours, the bar (the top bar and
+  the frame around the page, always one colour), the active item of the bar and the sidebar (Automatic, or a
+  colour of its own with light or dark letters chosen for it), the page background and the cards (raised or
+  flat). "Generate" derives the dark colours from the light ones, the active item included.
+- Background image per theme (JPG, PNG or WebP up to 2 MB): a veil of the page colour per mode, on the home page
+  or on every page, and on the sign-in screen if asked. The panel keeps a lighter copy without the camera's data,
+  and a drawn sample landscape to try.
+- Logos per theme for light and dark bars; the bar and the sign-in box show the one that reads on them.
+- Contrast checks as you type (WCAG 4.5:1): button letters, links on the page and on cards, the bar's letters,
+  the active item's letters, the text on the page and over the image through the veil. The letters of a
+  coloured bar or active item take its hue only while that still reads; otherwise they are plain white or black. Publish stays off while one fails, and the server
+  checks again.
+- Drafts: a published theme keeps its changes aside until Publish. Delete moves its panels back to Grafite and
+  its people to the panel's theme. Leaving with changes asks first.
+- Theme in the user menu: the theme of each person (saved in the account) and the mode (in the browser, as
+  Filament's switch does), when the panel allows it and there is more than one theme. Filament's light and
+  dark switch stays. With `themes(appearanceMode: true)` the item becomes Appearance
+  ("Theme · Mode"): the theme and the mode, Light, Dark or System, saved in the account, in place of Filament's
+  switch. On a phone the dialog opens from the bottom.
+- `breadcrumbSeparator()`: the separator between the breadcrumbs of every page, `'chevron'` (Filament's, the
+  default), `'slash'` or any icon. The theme editor draws its breadcrumbs with the same separator and the same
+  last crumb as the other pages.
+- Permissions by Shield's names (`ViewAny:Theme`, `Create:Theme`, `Update:Theme`, `Delete:Theme`), soft as in the
+  Launchpad: nothing locks until Shield generates them.
+- Feature tests on Orchestra Testbench.
+
+### Unchanged
+
+- A panel that does not call `themes()`, or keeps the built-in Grafite, gets the same stylesheet as 1.0.0.
+
 ## [1.0.0] - 2026-12-02
 
 First release.

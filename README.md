@@ -77,9 +77,11 @@ GrafitePlugin::make()
     ->roundedPanel(false)     // the page panel with straight corners
     ->insetPanel(false)       // the page panel fills the window, no grey margin around it
     ->brandDivider()          // a short separator between the logo and the top navigation
+    ->breadcrumbSeparator('slash') // "/" between the breadcrumbs of every page (default 'chevron')
     ->centeredSearch()        // the global search in the middle of the topbar, wider
     ->searchResultsPage()     // Enter in the global search opens a page with every result
-    ->charts(extras: true);   // the charts with a sentence and the peak marked (see Charts)
+    ->charts(extras: true)    // the charts with a sentence and the peak marked (see Charts)
+    ->themes();               // Settings > Themes and Appearance in the user menu (see Themes)
 ```
 
 - A near-black primary is treated as neutral: buttons are charcoal in light mode and near-white in dark mode.
@@ -95,6 +97,9 @@ GrafitePlugin::make()
 - `brandDivider()` draws the separator of the design between the logo and the top navigation: 20px tall,
   12px after the logo and 10px before the first item. It is off by default, and a topbar without navigation
   never shows it.
+- `breadcrumbSeparator()` picks the separator between the breadcrumbs of every page of the panel: `'chevron'`
+  (Filament's own, the default), `'slash'`, or any icon (`Heroicon::MinusSmall`, a Blade icon name). It goes
+  through Filament's icon alias, so the theme editor, which draws its own breadcrumbs, shows the same one.
 - `centeredSearch()` puts the global search in the middle of the topbar, half the window wide up to 560px, and
   opens the suggestions as wide as the field.
   It applies from 768px up and only when the topbar has no navigation, where the middle is free.
@@ -205,6 +210,62 @@ Stat::make('Revenue', new HtmlString('86,420 <small>MT</small>'))
 - Without `chart()` the card is compact. With it, the line runs along the bottom edge in the chart colour
   (grey when none is set) over a faint fill.
 
+## Themes
+
+`themes()` lets the people who run the panel change its colours without code: a list of themes under
+Settings > Themes, an editor with a live preview, and a theme for each panel. Each person may then switch the
+theme for themselves under Theme, in the user menu, next to Filament's own light and dark switch.
+
+```php
+GrafitePlugin::make()->themes(
+    label: 'Front desk',            // the panel's name in Settings > Themes (its id by default)
+    editor: true,                   // false: the menu item only; the themes are edited in another panel
+    appearance: true,               // false: nothing in the user menu, everyone keeps the panel's theme
+    appearanceMode: false,          // true: Appearance, the theme and the mode in one dialog (see below)
+    navigationGroup: 'Settings',    // the group of Settings > Themes
+    navigationSort: 90,
+    disk: 'public',                 // where the background images and the logos go
+);
+```
+
+Run the migration it brings (`php artisan migrate`): three tables, `grafite_themes`, `grafite_panel_themes`
+and `grafite_user_themes`, and the built-in Grafite as the first theme.
+
+- **The list** shows every theme with its colours, the panels that open with it, its state (published or
+  draft) and how many people picked it, and above it the theme each panel opens with and whether its people
+  may choose their own. A panel change applies at once.
+- **The built-in Grafite** keeps the colours of `primaryColor()` and cannot be changed or deleted; duplicate it
+  to start a theme of your own.
+- **The editor** has the name, "Available in Appearance", the panels that open with the theme, and per mode
+  (light and dark) the primary colour, the secondary colour (links, the chosen tab, info badges and the second
+  chart colour), the bar (the top bar and the frame around the page are always one colour; a sidebar sits on it
+  and takes the bar's letters), the active item (the place you are in, on the bar and in the sidebar:
+  Automatic follows the bar, or a colour of its own with letters that pick light or dark by themselves), the
+  page background and the cards (raised or the same as the page).
+  "Generate" picks dark colours from the light ones. A background image (JPG, PNG or WebP up to 2 MB) goes
+  behind the page with a veil of the page colour per mode, on the home page only or on every page, and on the
+  sign-in screen if asked; the panel keeps a lighter copy and drops what the camera wrote into the file.
+  Two logos, for light and dark bars, replace the panel's: the bar shows the one that reads on it.
+- **Checks** measure every colour as you type (WCAG, 4.5:1 for text): the letters on the primary buttons,
+  links on the page and on cards, the bar's letters, the letters of the active item (and a warning when it
+  can hardly be told from the bar), the text on the page and the text over the image through the veil. Publish stays off while one fails, in either mode, and the server checks again before publishing.
+- **Draft and publish**: a new theme is a draft until Publish. Changes to a published theme are kept aside
+  (Save draft) and people keep the published colours until Publish. People see a new version when they reload.
+- **Theme**, in the user menu, opens the themes offered in Appearance plus the panel's own, and the mode
+  (Light, Dark, System) next to them. The theme is saved in the account; the mode in the browser, the same one
+  Filament's light and dark switch uses, which stays as it is. It shows only when the panel lets people choose
+  and there is more than one theme. With few themes the cards take the whole width; on a phone it opens from
+  the bottom.
+- **Appearance**, with `appearanceMode: true`, puts the mode (Light, Dark, System) in the same dialog as the
+  theme and takes the place of Filament's switch. The mode is saved in the account, so it follows the person to
+  any browser, and the item shows even where the panel does not let people pick a theme.
+- **Permissions** follow Shield's names: `ViewAny:Theme`, `Create:Theme`, `Update:Theme`, `Delete:Theme`.
+  Without spatie/laravel-permission, or before Shield generates them, everyone who reaches the panel may use
+  Settings > Themes; once they exist, only the roles given them (and `super_admin`).
+- The built-in Grafite writes exactly the stylesheet of 1.0.0, so a panel that never publishes a theme looks
+  the same. The background image and the check over it need PHP's GD; without it the image is kept as it came
+  and the editor's check in the browser stands alone.
+
 ## Updating
 
 The stylesheet and the chart script are published to `public/css/anselmocossa/filament-theme-grafite/` and
@@ -217,6 +278,9 @@ for you if it is in your `post-autoload-dump`).
 ```bash
 composer test
 ```
+
+The feature tests (Settings > Themes, the editor, Appearance) run on Orchestra Testbench with an in-memory
+SQLite database.
 
 ## License
 

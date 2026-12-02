@@ -1,6 +1,8 @@
 <?php
 
 use Filament\Grafite\GrafitePlugin;
+use Filament\Support\Icons\Heroicon;
+use Filament\Support\View\SupportIconAlias;
 
 it('treats the default charcoal as neutral and turns it near-white in dark mode', function (): void {
     $plugin = new GrafitePlugin;
@@ -84,4 +86,18 @@ it('puts the search in the middle of the topbar with centeredSearch()', function
 it('gives the Launchpad spaces menu the collapse icon of the design', function () {
     expect(GrafitePlugin::make()->iconAliases())
         ->toBe(['launchpad::spaces-menu' => 'heroicon-o-bars-3-bottom-left']);
+});
+
+it('keeps Filament\'s breadcrumb separator unless told otherwise', function () {
+    expect(GrafitePlugin::make()->iconAliases())->not->toHaveKey(SupportIconAlias::BREADCRUMBS_SEPARATOR)
+        ->and(GrafitePlugin::make()->getBreadcrumbSeparator())->toBe('chevron');
+});
+
+it('puts a slash, or any icon, between the breadcrumbs with breadcrumbSeparator()', function () {
+    expect(GrafitePlugin::make()->breadcrumbSeparator('slash')->iconAliases())->toMatchArray([
+        SupportIconAlias::BREADCRUMBS_SEPARATOR => Heroicon::Slash,
+        SupportIconAlias::BREADCRUMBS_SEPARATOR_RTL => Heroicon::Slash,
+    ])
+        ->and(GrafitePlugin::make()->breadcrumbSeparator(Heroicon::MinusSmall)->iconAliases()[SupportIconAlias::BREADCRUMBS_SEPARATOR])
+        ->toBe(Heroicon::MinusSmall);
 });

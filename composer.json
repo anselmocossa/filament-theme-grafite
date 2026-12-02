@@ -1,11 +1,12 @@
 {
     "name": "anselmocossa/filament-theme-grafite",
-    "description": "Grafite: a calm, neutral theme for Filament v4 and v5 panels. Charcoal primary, hairlines instead of heavy shadows, Geist, an inset content panel and charts that read at a glance. Works with or without anselmocossa/filament-launchpad.",
+    "description": "Grafite: a calm, neutral theme for Filament v4 and v5 panels. Charcoal primary, hairlines instead of heavy shadows, Geist, an inset content panel, charts that read at a glance and themes people edit in the panel. Works with or without anselmocossa/filament-launchpad.",
     "keywords": [
         "filament",
         "filament-plugin",
         "filament-theme",
         "charts",
+        "dark-mode",
         "laravel",
         "theme"
     ],
@@ -27,10 +28,13 @@
     },
     "require-dev": {
         "laravel/pint": "^1.0",
-        "pestphp/pest": "^3.0|^4.0"
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "spatie/laravel-permission": "^6.0|^7.0|^8.0"
     },
     "suggest": {
-        "anselmocossa/filament-launchpad": "^1.18, to show Launchpad cards as their tiles on the search results page"
+        "anselmocossa/filament-launchpad": "^1.18, to show Launchpad cards as their tiles on the search results page",
+        "ext-gd": "for themes(): to keep a lighter copy of a background image and check the text over it"
     },
     "autoload": {
         "psr-4": {

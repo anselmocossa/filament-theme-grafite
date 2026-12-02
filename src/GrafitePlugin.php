@@ -2,20 +2,34 @@
 
 namespace Filament\Grafite;
 
+use BackedEnum;
+use Closure;
+use Filament\Actions\Action;
 use Filament\Contracts\Plugin;
+use Filament\Facades\Filament;
 use Filament\FontProviders\GoogleFontProvider;
 use Filament\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
+use Filament\Grafite\Models\Theme;
 use Filament\Grafite\Pages\SearchResults;
+use Filament\Grafite\Resources\Themes\ThemeResource;
 use Filament\Grafite\Search\GrafiteGlobalSearchProvider;
+use Filament\Grafite\Themes\Colour;
+use Filament\Grafite\Themes\ThemeCss;
+use Filament\Grafite\Themes\ThemeResolver;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Platform;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentColor;
 use Filament\Support\Facades\FilamentIcon;
+use Filament\Support\Icons\Heroicon;
+use Filament\Support\View\SupportIconAlias;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
+use Throwable;
 
 /**
  * Grafite: neutrals do 90% of the screen, colour only marks the primary
@@ -43,6 +57,8 @@ class GrafitePlugin implements Plugin
 
     protected bool $hasBrandDivider = false;
 
+    protected string | BackedEnum $breadcrumbSeparator = 'chevron';
+
     protected bool $hasCenteredSearch = false;
 
     protected bool $hasSearchResultsPage = false;
@@ -53,6 +69,31 @@ class GrafitePlugin implements Plugin
     protected array $charts = ['enabled' => true, 'palette' => true, 'animate' => true, 'table' => true, 'extras' => false];
 
     protected ?GlobalSearchProvider $innerSearchProvider = null;
+
+    protected bool $hasThemes = false;
+
+    protected ?string $themesLabel = null;
+
+    protected bool $hasThemeEditor = true;
+
+    protected bool $hasAppearance = true;
+
+    protected bool $hasAppearanceMode = false;
+
+    protected string | Closure | null $themesNavigationGroup = null;
+
+    protected ?int $themesNavigationSort = null;
+
+    protected string $themesDisk = 'public';
+
+    protected bool $hasWrappedLogos = false;
+
+    /**
+     * The panel's own logos, before wrapLogos() put the theme's in front.
+     *
+     * @var array{light: mixed, dark: mixed}|null
+     */
+    protected ?array $panelLogos = null;
 
     public static function make(): static
     {
@@ -157,6 +198,23 @@ class GrafitePlugin implements Plugin
     }
 
     /**
+     * The separator between the breadcrumbs of every page of the panel, the
+     * theme editor included: 'chevron' (Filament's own, the default), 'slash',
+     * or any icon (a Heroicon or a Blade icon name).
+     */
+    public function breadcrumbSeparator(string | BackedEnum $separator): static
+    {
+        $this->breadcrumbSeparator = $separator;
+
+        return $this;
+    }
+
+    public function getBreadcrumbSeparator(): string | BackedEnum
+    {
+        return $this->breadcrumbSeparator;
+    }
+
+    /**
      * The global search in the middle of the topbar instead of on the right, and
      * wider (half the window, up to 560px), from 768px up. Only in a topbar
      * without navigation, where the middle is free.
@@ -243,6 +301,143 @@ class GrafitePlugin implements Plugin
     }
 
     /**
+     * Themes edited in the panel, without code: the
+     * primary and secondary colours, the bar (the top bar and the frame around
+     * the page, one colour), the page and its cards, an image behind the page and the logo, for light and dark mode.
+     *
+     *  - Settings > Themes lists them and opens the editor, with a live preview
+     *    and the contrast checks; changes stay in a draft until Publish.
+     *  - Every panel opens with a theme (the built-in Grafite until told
+     *    otherwise), chosen in Settings > Themes.
+     *  - Theme, in the user menu, lets each person pick another theme where the
+     *    panel allows it, and the mode next to it (kept in the browser, as
+     *    Filament's own light, dark and system switch does; that switch stays).
+     *  - Or, with appearanceMode, Appearance in the user menu holds the theme
+     *    and the mode together, saved in the account so the mode follows the
+     *    person to any browser; Filament's switch then goes, as it only
+     *    remembers the browser.
+     *
+     *     ->themes()                                   // all of the above, with Theme in the user menu
+     *     ->themes(label: 'Front desk')                // the panel's name in Settings > Themes
+     *     ->themes(editor: false)                      // uses the themes, edited in another panel
+     *     ->themes(appearance: false)                  // nothing in the user menu
+     *     ->themes(appearanceMode: true)               // Appearance: theme and mode in one dialog
+     *     ->themes(navigationGroup: 'Settings', navigationSort: 90)
+     *     ->themes(disk: 's3')                         // where background images and logos go
+     *
+     * Settings > Themes asks Shield for the Theme permissions (ViewAny:Theme,
+     * Create:Theme, Update:Theme, Delete:Theme) when spatie/laravel-permission
+     * is installed. The tables come with the plugin's migration.
+     */
+    public function themes(
+        bool $condition = true,
+        ?string $label = null,
+        bool $editor = true,
+        bool $appearance = true,
+        bool $appearanceMode = false,
+        string | Closure | null $navigationGroup = null,
+        ?int $navigationSort = null,
+        string $disk = 'public',
+    ): static {
+        $this->hasThemes = $condition;
+        $this->themesLabel = $label;
+        $this->hasThemeEditor = $editor;
+        $this->hasAppearance = $appearance;
+        $this->hasAppearanceMode = $appearanceMode;
+        $this->themesNavigationGroup = $navigationGroup;
+        $this->themesNavigationSort = $navigationSort;
+        $this->themesDisk = $disk;
+
+        return $this;
+    }
+
+    public function hasThemes(): bool
+    {
+        return $this->hasThemes;
+    }
+
+    public function hasThemeEditor(): bool
+    {
+        return $this->hasThemes && $this->hasThemeEditor;
+    }
+
+    public function hasAppearance(): bool
+    {
+        return $this->hasThemes && $this->hasAppearance;
+    }
+
+    /**
+     * Appearance with the mode (light, dark, system) next to the theme, in
+     * place of Filament's own switch.
+     */
+    public function hasAppearanceMode(): bool
+    {
+        return $this->hasAppearance() && $this->hasAppearanceMode;
+    }
+
+    /**
+     * Whether the person signed in can pick a theme in this panel: the panel
+     * allows it and there is more than one theme to pick.
+     */
+    public function canPickTheme(Panel $panel): bool
+    {
+        if (! $this->hasThemes) {
+            return false;
+        }
+
+        try {
+            $resolver = ThemeResolver::make();
+
+            return $resolver->allowsChoice($panel->getId()) && $resolver->options($panel->getId())->count() > 1;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    public function getThemesLabel(): ?string
+    {
+        return $this->themesLabel;
+    }
+
+    public function getThemesNavigationGroup(): ?string
+    {
+        $group = $this->themesNavigationGroup instanceof Closure ? ($this->themesNavigationGroup)() : $this->themesNavigationGroup;
+
+        return is_string($group) ? $group : __('filament-theme-grafite::themes.navigation.group');
+    }
+
+    public function getThemesNavigationSort(): ?int
+    {
+        return $this->themesNavigationSort;
+    }
+
+    public function getThemesDisk(): string
+    {
+        return $this->themesDisk;
+    }
+
+    /**
+     * The theme the signed-in person sees in this panel, and the mode they
+     * saved in Appearance. Null without themes, or before the migration ran.
+     *
+     * @return array{theme: Theme, mode: ?string}|null
+     */
+    public function currentTheme(Panel $panel): ?array
+    {
+        if (! $this->hasThemes) {
+            return null;
+        }
+
+        try {
+            $user = Filament::auth()->user();
+
+            return ThemeResolver::make()->current($panel->getId(), $user);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
      * The search provider the panel had before searchResultsPage() wrapped it.
      */
     public function getInnerSearchProvider(): ?GlobalSearchProvider
@@ -252,15 +447,30 @@ class GrafitePlugin implements Plugin
 
     /**
      * Icons Grafite swaps through Filament's icon aliases: the Launchpad's spaces
-     * menu takes the "collapse" icon of the design (three lines, the last one short).
+     * menu takes the "collapse" icon of the design (three lines, the last one short),
+     * and the breadcrumbs the separator of breadcrumbSeparator().
      *
-     * @return array<string, string>
+     * @return array<string, string|BackedEnum>
      */
     public function iconAliases(): array
     {
-        return [
+        $aliases = [
             'launchpad::spaces-menu' => 'heroicon-o-bars-3-bottom-left',
         ];
+
+        // 'chevron' leaves Filament's separator (or the app's own alias) alone.
+        $separator = match ($this->breadcrumbSeparator) {
+            'chevron' => null,
+            'slash' => Heroicon::Slash,
+            default => $this->breadcrumbSeparator,
+        };
+
+        if ($separator !== null) {
+            $aliases[SupportIconAlias::BREADCRUMBS_SEPARATOR] = $separator;
+            $aliases[SupportIconAlias::BREADCRUMBS_SEPARATOR_RTL] = $separator;
+        }
+
+        return $aliases;
     }
 
     /**
@@ -310,11 +520,24 @@ class GrafitePlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        $panel->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->renderHead());
+        $panel->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->renderHead($panel));
 
         if ($this->hasSearchResultsPage) {
             $panel->pages([SearchResults::class]);
             $panel->renderHook(PanelsRenderHook::BODY_END, fn (): HtmlString => $this->renderSearchEnterScript($panel));
+        }
+
+        if ($this->hasThemes) {
+            if ($this->hasThemeEditor) {
+                $panel->resources([ThemeResource::class]);
+            }
+
+            $panel->renderHook(PanelsRenderHook::BODY_START, fn (): HtmlString => $this->renderThemeImage($panel));
+
+            if ($this->hasAppearance) {
+                $panel->userMenuItems([fn (): Action => $this->appearanceMenuItem($panel)]);
+                $panel->renderHook(PanelsRenderHook::BODY_END, fn (): HtmlString => $this->renderAppearance($panel));
+            }
         }
     }
 
@@ -322,10 +545,25 @@ class GrafitePlugin implements Plugin
     {
         // boot() runs after the panel registered its own colours and font, so
         // Grafite wins whatever order the provider calls ->colors() and ->plugin() in.
-        FilamentColor::register([
-            'primary' => $this->isNeutral($this->primary) ? $this->neutralPalette() : $this->primary,
-            'gray' => Color::Zinc,
-        ]);
+        // With themes the primary is the one of the person's theme, known only
+        // once the page renders, hence the closure.
+        FilamentColor::register(function () use ($panel): array {
+            $primary = $this->primary;
+            $current = $this->currentTheme($panel);
+
+            if ($current !== null && ! $current['theme']->built_in) {
+                $primary = $current['theme']->values()['light']['primary'];
+            }
+
+            return [
+                'primary' => $this->isNeutral($primary) ? $this->neutralPalette() : $primary,
+                'gray' => Color::Zinc,
+            ];
+        });
+
+        if ($this->hasThemes && ! $this->hasWrappedLogos) {
+            $this->wrapLogos($panel);
+        }
 
         FilamentIcon::register($this->iconAliases());
 
@@ -383,20 +621,211 @@ class GrafitePlugin implements Plugin
         return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?: '""';
     }
 
-    protected function renderHead(): HtmlString
+    protected function renderHead(?Panel $panel = null): HtmlString
     {
         $href = FilamentAsset::getStyleHref('grafite', GrafiteServiceProvider::PACKAGE);
-        $tokens = $this->primaryTokens();
+        $current = $panel !== null ? $this->currentTheme($panel) : null;
 
-        $css = ':root{'.$this->cssVars($tokens['light']).'}'
-            .'html.dark{'.$this->cssVars($tokens['dark']).'}'
-            .$this->layoutCss();
+        if ($current !== null && ! $current['theme']->built_in) {
+            $css = ThemeCss::css($current['theme']->values());
+        } else {
+            $tokens = $this->primaryTokens();
+            $css = ':root{'.$this->cssVars($tokens['light']).'}'
+                .'html.dark{'.$this->cssVars($tokens['dark']).'}';
+        }
+
+        $css .= $this->layoutCss();
+
+        // With appearanceMode, Appearance holds the light/dark switch, so
+        // Filament's own one in the user menu goes, to keep a single place for it.
+        $withMode = $panel !== null && $this->hasAppearanceMode();
+
+        if ($withMode && Filament::auth()->check()) {
+            $css .= '.fi-dropdown-list:has(>.fi-theme-switcher){display:none}';
+        }
 
         return new HtmlString(
             '<link rel="stylesheet" href="'.e($href).'" data-navigate-track />'
             .'<style id="grafite-primary">'.$css.'</style>'
+            .$this->renderModeScript($withMode ? ($current['mode'] ?? null) : null)
             .$this->renderChartsScript()
         );
+    }
+
+    /**
+     * The mode saved in Appearance follows the person to any browser: it
+     * goes into the key Filament reads (localStorage "theme") before the
+     * page paints.
+     */
+    protected function renderModeScript(?string $mode): string
+    {
+        if ($mode === null) {
+            return '';
+        }
+
+        return '<script>(function(m){try{if(localStorage.getItem("theme")!==m){localStorage.setItem("theme",m)}}catch(e){}'
+            .'var d=m==="dark"||(m==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);'
+            .'document.documentElement.classList.toggle("dark",d)})('.$this->jsString($mode).')</script>';
+    }
+
+    /**
+     * The theme's background image, written in the page body so it comes and
+     * goes with the page when the panel navigates without reloading: on the
+     * home page only, or on every page, and behind the sign-in box when asked.
+     */
+    protected function renderThemeImage(Panel $panel): HtmlString
+    {
+        $current = $this->currentTheme($panel);
+        $theme = $current['theme'] ?? null;
+        $background = $theme?->backgroundImage();
+
+        if ($theme === null || $background === null) {
+            return new HtmlString('');
+        }
+
+        $signIn = $this->isSignInPage($panel);
+
+        if ($signIn ? ! $background['login'] : ($background['where'] === 'home' && ! $this->isHomePage($panel))) {
+            return new HtmlString('');
+        }
+
+        $url = Theme::url($background['path']);
+
+        if ($url === null) {
+            return new HtmlString('');
+        }
+
+        return new HtmlString('<style id="grafite-theme-image">'.ThemeCss::background($theme->values(), $background, $url, $signIn).'</style>');
+    }
+
+    public function isSignInPage(Panel $panel): bool
+    {
+        return request()->routeIs('filament.'.$panel->getId().'.auth.*');
+    }
+
+    public function isHomePage(Panel $panel): bool
+    {
+        $current = rtrim(request()->url(), '/');
+        $homes = [rtrim(url($panel->getPath()), '/')];
+
+        try {
+            $homes[] = rtrim((string) $panel->getUrl(), '/');
+        } catch (Throwable) {
+            // A panel that needs a tenant to build its URL: the path is enough.
+        }
+
+        return in_array($current, $homes, true);
+    }
+
+    protected function appearanceMenuItem(Panel $panel): Action
+    {
+        $current = $this->currentTheme($panel);
+
+        if (! $this->hasAppearanceMode()) {
+            // The theme alone: Filament's switch keeps the mode.
+            return Action::make('grafiteAppearance')
+                ->label(__('filament-theme-grafite::themes.appearance.theme_menu'))
+                ->icon(Heroicon::OutlinedSwatch)
+                ->extraAttributes(['class' => 'g-ap-item'])
+                ->badge($current['theme']->name ?? null)
+                ->badgeColor('gray')
+                ->alpineClickHandler("\$dispatch('open-modal', { id: 'grafite-appearance' }); close()")
+                ->visible(fn (): bool => $current !== null && $this->canPickTheme($panel))
+                ->sort(0);
+        }
+
+        $mode = $current['mode'] ?? null;
+
+        // Without a mode saved in Appearance the browser keeps its own, which
+        // the server does not know: the theme alone, then.
+        $value = match (true) {
+            $current === null => null,
+            $mode === null => $current['theme']->name,
+            default => __('filament-theme-grafite::themes.appearance.value', [
+                'theme' => $current['theme']->name,
+                'mode' => __('filament-theme-grafite::themes.appearance.modes.'.$mode),
+            ]),
+        };
+
+        return Action::make('grafiteAppearance')
+            ->label(__('filament-theme-grafite::themes.appearance.menu'))
+            ->icon(Heroicon::OutlinedSwatch)
+            ->extraAttributes(['class' => 'g-ap-item'])
+            ->badge($value)
+            ->badgeColor('gray')
+            // close(): the user menu's dropdown, so it does not stay open over the dialog.
+            ->alpineClickHandler("\$dispatch('open-modal', { id: 'grafite-appearance' }); close()")
+            ->visible($current !== null)
+            ->sort(0);
+    }
+
+    protected function renderAppearance(Panel $panel): HtmlString
+    {
+        if (! Filament::auth()->check() || $this->currentTheme($panel) === null || $this->isSignInPage($panel)) {
+            return new HtmlString('');
+        }
+
+        if (! $this->hasAppearanceMode() && ! $this->canPickTheme($panel)) {
+            return new HtmlString('');
+        }
+
+        return new HtmlString(Blade::render('@livewire(\'grafite-appearance\')'));
+    }
+
+    /**
+     * The theme's logos replace the panel's: the bar shows the one made for
+     * its colour (a dark bar in light mode takes the logo for dark bars), and
+     * the sign-in box the one for its mode. Without logos of its own a theme
+     * falls back to the panel's, so the built-in Grafite changes nothing.
+     */
+    protected function wrapLogos(Panel $panel): void
+    {
+        $this->hasWrappedLogos = true;
+
+        $light = (fn () => $this->brandLogo)->call($panel);
+        $dark = (fn () => $this->darkModeBrandLogo)->call($panel);
+        $this->panelLogos = ['light' => $light, 'dark' => $dark];
+
+        $panel->brandLogo(fn (): string | Htmlable | null => $this->themeLogo($panel, 'light', $light, $dark));
+        $panel->darkModeBrandLogo(fn (): string | Htmlable | null => $this->themeLogo($panel, 'dark', $light, $dark));
+    }
+
+    /**
+     * The panel's own logos (the theme editor shows them where a theme has
+     * none of its own). Only addresses: a logo made of HTML counts as none.
+     *
+     * @return array{light: ?string, dark: ?string}
+     */
+    public function panelLogos(Panel $panel): array
+    {
+        $light = $this->panelLogos === null ? $panel->getBrandLogo() : $panel->evaluate($this->panelLogos['light']);
+        $dark = $this->panelLogos === null ? $panel->getDarkModeBrandLogo() : $panel->evaluate($this->panelLogos['dark']);
+        $light = is_string($light) && $light !== '' ? $light : null;
+        $dark = is_string($dark) && $dark !== '' ? $dark : null;
+
+        return ['light' => $light, 'dark' => $dark ?? $light];
+    }
+
+    protected function themeLogo(Panel $panel, string $mode, mixed $light, mixed $dark): string | Htmlable | null
+    {
+        $ownLight = $panel->evaluate($light);
+        $ownDark = $panel->evaluate($dark);
+        $current = $this->currentTheme($panel);
+
+        if ($current === null || $current['theme']->built_in) {
+            return $mode === 'light' ? $ownLight : $ownDark;
+        }
+
+        $theme = $current['theme'];
+        $logos = $theme->logoFiles();
+        $forLight = Theme::url($logos['light']['path'] ?? null) ?? $ownLight;
+        $forDark = Theme::url($logos['dark']['path'] ?? null) ?? $ownDark ?? $ownLight;
+
+        if ($this->isSignInPage($panel)) {
+            return $mode === 'light' ? $forLight : $forDark;
+        }
+
+        return Colour::luminance($theme->values()[$mode]['bar']) > 0.35 ? $forLight : $forDark;
     }
 
     /**

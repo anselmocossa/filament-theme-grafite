@@ -1,0 +1,1 @@
+<span class="g-thumb g-thumb-{{ $size ?? 'sm' }}" style="{{ $style }}" aria-hidden="true"><span class="g-thumb-bar"><i></i><i></i></span><span class="g-thumb-page"><span class="g-thumb-card"><i></i><i></i></span><b></b></span></span>
