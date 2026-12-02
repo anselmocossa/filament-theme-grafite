@@ -145,6 +145,14 @@ return [
             'cards_hint' => 'Raised: white in light mode and a step above the page in dark mode.',
             'cards_image' => 'With a background image they are always raised, so they read well.',
         ],
+        'shape' => [
+            'title' => 'Shape',
+            'description' => 'For the whole panel, in both modes.',
+            'corners' => 'Corners',
+            'rounded' => 'Rounded',
+            'square' => 'Square',
+            'hint' => 'Square takes the curve off cards, tables, buttons, fields, menus, tabs and badges. The avatar, the toggle, the radio and the status dots stay round.',
+        ],
         'checks' => [
             'letters_white' => 'White letters',
             'letters_dark' => 'Dark letters',

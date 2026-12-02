@@ -121,9 +121,23 @@ class ThemeResolver
             ->whereKeyNot($own->getKey())
             ->orderByDesc('built_in')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->filter(fn (Theme $theme): bool => $this->offersClassic($panel) || ! $theme->isClassic());
 
         return $others->prepend($own)->values();
+    }
+
+    /**
+     * Whether the panel offers the built-in Clássico in Appearance
+     * (GrafitePlugin::themes(classic: false) keeps it out).
+     */
+    public function offersClassic(string $panel): bool
+    {
+        try {
+            return static::pluginOf(Filament::getPanel($panel))?->hasClassicTheme() ?? true;
+        } catch (Throwable) {
+            return true;
+        }
     }
 
     public function choice(string $panel, ?Authenticatable $user): ?UserTheme
@@ -161,7 +175,9 @@ class ThemeResolver
             $choice = $this->choice($panel, $user);
             $picked = $this->allowsChoice($panel) ? $choice?->theme : null;
 
-            if ($picked !== null && $picked->isPublished() && ($picked->in_appearance || $picked->built_in || $picked->is($theme))) {
+            $offered = $picked !== null && ($picked->in_appearance || $picked->built_in) && ($this->offersClassic($panel) || ! $picked->isClassic());
+
+            if ($picked !== null && $picked->isPublished() && ($offered || $picked->is($theme))) {
                 $theme = $picked;
             }
 

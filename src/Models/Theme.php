@@ -20,6 +20,7 @@ use Throwable;
  * @property int $id
  * @property string $name
  * @property bool $built_in
+ * @property string $corners
  * @property string $status
  * @property bool $in_appearance
  * @property array<string, string>|null $light
@@ -45,6 +46,7 @@ class Theme extends Model
     protected $attributes = [
         'status' => self::DRAFT,
         'in_appearance' => false,
+        'corners' => ThemeValues::ROUNDED,
     ];
 
     protected function casts(): array
@@ -77,17 +79,53 @@ class Theme extends Model
      */
     public static function builtIn(): self
     {
-        $theme = static::query()->where('built_in', true)->first();
+        return static::shipped('Grafite', ThemeValues::ROUNDED);
+    }
+
+    /**
+     * The built-in Clássico: Grafite's colours with square corners.
+     */
+    public static function classic(): self
+    {
+        return static::shipped('Clássico', ThemeValues::SQUARE);
+    }
+
+    /**
+     * A theme that comes with the plugin, told apart by its corners.
+     */
+    protected static function shipped(string $name, string $corners): self
+    {
+        $query = static::query()->where('built_in', true)->orderBy('id');
+        $theme = $corners === ThemeValues::SQUARE
+            ? $query->where('corners', ThemeValues::SQUARE)->first()
+            : $query->where('corners', '!=', ThemeValues::SQUARE)->first();
 
         if ($theme !== null) {
             return $theme;
         }
 
-        $theme = new static(['name' => 'Grafite', 'status' => self::PUBLISHED, 'in_appearance' => true]);
+        $theme = new static(['name' => $name, 'status' => self::PUBLISHED, 'in_appearance' => true, 'corners' => $corners]);
         $theme->built_in = true;
         $theme->save();
 
         return $theme;
+    }
+
+    /**
+     * The built-in Clássico (the plugin's square theme), not a theme someone
+     * made square.
+     */
+    public function isClassic(): bool
+    {
+        return $this->built_in && $this->corners() === ThemeValues::SQUARE;
+    }
+
+    /**
+     * 'rounded' or 'square', the same in both modes.
+     */
+    public function corners(): string
+    {
+        return ThemeValues::corners($this->corners);
     }
 
     /**
@@ -163,12 +201,13 @@ class Theme extends Model
      * Everything the editor works on: the published values, or the draft
      * kept aside for a published theme.
      *
-     * @return array{name: string, in_appearance: bool, light: array<string, string>, dark: array<string, string>, background: ?array<string, mixed>, logos: array<string, mixed>, panels: ?list<string>}
+     * @return array{name: string, corners: string, in_appearance: bool, light: array<string, string>, dark: array<string, string>, background: ?array<string, mixed>, logos: array<string, mixed>, panels: ?list<string>}
      */
     public function editable(): array
     {
         $source = $this->hasDraft() ? $this->draft : [
             'name' => $this->name,
+            'corners' => $this->corners,
             'in_appearance' => $this->in_appearance,
             'light' => $this->light,
             'dark' => $this->dark,
@@ -179,6 +218,7 @@ class Theme extends Model
 
         return [
             'name' => (string) ($source['name'] ?? $this->name),
+            'corners' => ThemeValues::corners($source['corners'] ?? $this->corners),
             'in_appearance' => (bool) ($source['in_appearance'] ?? false),
             'light' => ThemeValues::clean($source['light'] ?? null, 'light'),
             'dark' => ThemeValues::clean($source['dark'] ?? null, 'dark'),

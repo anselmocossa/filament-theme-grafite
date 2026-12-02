@@ -157,3 +157,21 @@ it('writes the theme as variables for the panel', function (): void {
         ->and(ThemeCss::css(['light' => ThemeValues::clean(['bar' => '#0f2a4a'], 'light'), 'dark' => ThemeValues::builtIn()['dark']]))
         ->toContain('#0f2a4a');
 });
+
+it('knows two kinds of corners and draws only the square ones', function (): void {
+    expect(ThemeValues::corners('square'))->toBe('square')
+        ->and(ThemeValues::corners('rounded'))->toBe('rounded')
+        ->and(ThemeValues::corners(null))->toBe('rounded')
+        ->and(ThemeValues::corners('round-ish'))->toBe('rounded')
+        ->and(ThemeCss::corners('rounded'))->toBe('')
+        ->and(ThemeCss::corners('square'))->toBe(ThemeCss::SQUARE)
+        ->and(ThemeCss::SQUARE)->toContain('--g-k:0', '--g-rc:0', '--radius-lg:0', '--lp-tile-radius:0', 'input[type=checkbox].fi-checkbox-input')
+        ->and(ThemeCss::SQUARE)->not->toContain('fi-avatar', 'fi-toggle', 'fi-radio');
+});
+
+it('gives the preview the corners of the theme', function (): void {
+    $light = ThemeValues::builtIn()['light'];
+
+    expect(ThemeCss::preview($light, 'light')['k'])->toBe('1')
+        ->and(ThemeCss::preview($light, 'light', corners: 'square')['k'])->toBe('0');
+});

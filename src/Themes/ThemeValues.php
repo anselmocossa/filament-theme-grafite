@@ -18,6 +18,19 @@ class ThemeValues
     public const MODES = ['light', 'dark'];
 
     /**
+     * The corners of a theme, the same in both modes: 'rounded' as Grafite,
+     * 'square' as the built-in Clássico.
+     */
+    public const ROUNDED = 'rounded';
+
+    public const SQUARE = 'square';
+
+    public static function corners(mixed $value): string
+    {
+        return $value === static::SQUARE ? static::SQUARE : static::ROUNDED;
+    }
+
+    /**
      * @return array{light: array<string, ?string>, dark: array<string, ?string>}
      */
     public static function builtIn(string $primary = '#18181b'): array

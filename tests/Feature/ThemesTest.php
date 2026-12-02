@@ -7,9 +7,11 @@ use Filament\Grafite\Models\Theme;
 use Filament\Grafite\Models\UserTheme;
 use Filament\Grafite\Resources\Themes\Pages\EditTheme;
 use Filament\Grafite\Resources\Themes\Pages\ListThemes;
+use Filament\Grafite\Themes\ThemeCss;
 use Filament\Grafite\Themes\ThemeLibrary;
 use Filament\Grafite\Themes\ThemeResolver;
 use Filament\Grafite\Themes\ThemeValues;
+use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentIcon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
@@ -38,7 +40,9 @@ it('ships the built-in Grafite as a published theme', function (): void {
 
     expect($grafite->built_in)->toBeTrue()
         ->and($grafite->isPublished())->toBeTrue()
-        ->and(Theme::query()->where('built_in', true)->count())->toBe(1)
+        ->and($grafite->corners())->toBe(ThemeValues::ROUNDED)
+        ->and($grafite->isClassic())->toBeFalse()
+        ->and(Theme::query()->where('built_in', true)->count())->toBe(2)
         ->and($grafite->delete())->toBeFalse()
         ->and(Theme::query()->whereKey($grafite->getKey())->exists())->toBeTrue();
 });
@@ -281,7 +285,30 @@ it('keeps Filament\'s mode switch and offers the theme alone by default', functi
         ->assertDontSee('localStorage.setItem("theme"', false);
 });
 
+it('gives the dialog each theme as the page shows it, so a click shows it at once', function (): void {
+    $user = signIn();
+    $theme = newTheme();
+    Livewire::test(EditTheme::class, ['record' => $theme->getKey()])->call('publish', navyState(['panels' => []]));
+    ThemeResolver::make()->forget();
+
+    $previews = Livewire::test(Appearance::class)->viewData('previews');
+    $grafite = Theme::query()->where('built_in', true)->value('id');
+
+    expect($previews)->toHaveKeys([$theme->getKey(), $grafite])
+        ->and($previews[$theme->getKey()]['css'])->toContain('#0f2a4a')
+        ->and($previews[$grafite]['css'])->not->toContain('#0f2a4a')
+        ->and($previews[$theme->getKey()]['primary'])->toContain('--primary-600:oklch(')
+        ->and($previews[$grafite]['primary'])->toContain('--primary-600:'.Color::Zinc[900]);
+
+    // The head of the page, once the pick is saved, holds the very same colours.
+    UserTheme::query()->create(['user_type' => $user->getMorphClass(), 'user_id' => $user->getKey(), 'panel' => 'admin', 'theme_id' => $theme->getKey(), 'mode' => null]);
+    ThemeResolver::make()->forget();
+
+    $this->get('/admin')->assertOk()->assertSee('<style id="grafite-primary">'.$previews[$theme->getKey()]['css'].'</style>', false);
+});
+
 it('hides the theme item when there is nothing to pick', function (): void {
+    Filament::getPanel('admin')->getPlugin('grafite')->themes(classic: false);
     signIn();
     newTheme();
 
@@ -348,3 +375,91 @@ it('draws the editor\'s breadcrumbs with the separator of every other page', fun
         ->and(substr_count($editor, '<svg'))->toBe(1)
         ->and($native)->toContain($editor);
 })->with(['chevron', 'slash']);
+
+it('ships Clássico: Grafite\'s colours with square corners', function (): void {
+    $classic = Theme::classic();
+
+    expect($classic->built_in)->toBeTrue()
+        ->and($classic->isClassic())->toBeTrue()
+        ->and($classic->name)->toBe('Clássico')
+        ->and($classic->corners())->toBe(ThemeValues::SQUARE)
+        ->and($classic->isPublished())->toBeTrue()
+        ->and($classic->in_appearance)->toBeTrue()
+        ->and($classic->values())->toBe(Theme::builtIn()->values())
+        ->and($classic->is(Theme::builtIn()))->toBeFalse()
+        ->and($classic->delete())->toBeFalse()
+        ->and(Theme::classic()->is($classic))->toBeTrue();
+});
+
+it('offers Clássico in the user menu and draws it square as soon as it is clicked', function (): void {
+    $user = signIn();
+    $classic = Theme::classic();
+    $grafite = Theme::builtIn();
+
+    expect(ThemeResolver::make()->options('admin')->modelKeys())->toBe([$grafite->getKey(), $classic->getKey()])
+        ->and(Filament::getPanel('admin')->getPlugin('grafite')->canPickTheme(Filament::getPanel('admin')))->toBeTrue();
+
+    $previews = Livewire::test(Appearance::class)->viewData('previews');
+
+    expect($previews[$classic->getKey()]['css'])->toContain(ThemeCss::SQUARE)
+        ->and($previews[$grafite->getKey()]['css'])->not->toContain('--g-k:0')
+        ->and($previews[$classic->getKey()]['primary'])->toBe($previews[$grafite->getKey()]['primary']);
+
+    Livewire::test(Appearance::class)->call('save', $classic->getKey(), null);
+    ThemeResolver::make()->forget();
+
+    expect(ThemeResolver::make()->current('admin', $user)['theme']->is($classic))->toBeTrue();
+    $this->get('/admin')->assertOk()->assertSee('<style id="grafite-primary">'.$previews[$classic->getKey()]['css'].'</style>', false);
+});
+
+it('keeps Clássico out of the user menu with themes(classic: false)', function (): void {
+    $user = signIn();
+    $classic = Theme::classic();
+    UserTheme::query()->create(['user_type' => $user->getMorphClass(), 'user_id' => $user->getKey(), 'panel' => 'admin', 'theme_id' => $classic->getKey(), 'mode' => null]);
+
+    Filament::getPanel('admin')->getPlugin('grafite')->themes(classic: false);
+    ThemeResolver::make()->forget();
+
+    expect(ThemeResolver::make()->options('admin')->modelKeys())->not->toContain($classic->getKey())
+        ->and(ThemeResolver::make()->current('admin', $user)['theme']->is(Theme::builtIn()))->toBeTrue();
+
+    // A panel may still open with it, set in Settings > Themes.
+    PanelTheme::for('admin')->update(['theme_id' => $classic->getKey()]);
+    ThemeResolver::make()->forget();
+
+    expect(ThemeResolver::make()->current('admin', $user)['theme']->is($classic))->toBeTrue();
+});
+
+it('saves the corners of a theme, aside until Publish when it is published', function (): void {
+    signIn();
+    $theme = newTheme();
+    $page = Livewire::test(EditTheme::class, ['record' => $theme->getKey()]);
+
+    $page->call('saveDraft', navyState(['corners' => 'square']));
+    expect($theme->fresh()->corners())->toBe(ThemeValues::SQUARE);
+
+    $page->call('publish', navyState(['corners' => 'square']));
+    $page->call('saveDraft', navyState(['corners' => 'rounded']));
+    $theme->refresh();
+
+    expect($theme->corners())->toBe(ThemeValues::SQUARE)
+        ->and($theme->editable()['corners'])->toBe(ThemeValues::ROUNDED);
+
+    $page->call('publish', navyState(['corners' => 'anything']));
+
+    expect($theme->fresh()->corners())->toBe(ThemeValues::ROUNDED);
+});
+
+it('copies the corners of the theme it starts from', function (): void {
+    $copy = ThemeLibrary::create(Theme::classic(), 'Clássico azul');
+
+    expect($copy->corners())->toBe(ThemeValues::SQUARE)
+        ->and($copy->isClassic())->toBeFalse()
+        ->and(ThemeLibrary::thumbStyle($copy))->toContain('--s-k:0')
+        ->and(ThemeLibrary::thumbStyle(Theme::builtIn()))->toContain('--s-k:1');
+});
+
+it('does not count Clássico as the theme of a panel with none of its own', function (): void {
+    expect(ThemeLibrary::panelsUsing(Theme::classic()))->toBe([])
+        ->and(ThemeLibrary::panelsUsing(Theme::builtIn()))->toHaveKey('admin');
+});

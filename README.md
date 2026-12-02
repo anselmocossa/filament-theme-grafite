@@ -225,23 +225,29 @@ GrafitePlugin::make()->themes(
     navigationGroup: 'Settings',    // the group of Settings > Themes
     navigationSort: 90,
     disk: 'public',                 // where the background images and the logos go
+    classic: true,                  // false: Clássico, the square built-in theme, is not offered
 );
 ```
 
-Run the migration it brings (`php artisan migrate`): three tables, `grafite_themes`, `grafite_panel_themes`
-and `grafite_user_themes`, and the built-in Grafite as the first theme.
+Run the migrations it brings (`php artisan migrate`): three tables, `grafite_themes`, `grafite_panel_themes`
+and `grafite_user_themes`, and the two built-in themes, Grafite and Clássico.
 
 - **The list** shows every theme with its colours, the panels that open with it, its state (published or
   draft) and how many people picked it, and above it the theme each panel opens with and whether its people
   may choose their own. A panel change applies at once.
 - **The built-in Grafite** keeps the colours of `primaryColor()` and cannot be changed or deleted; duplicate it
   to start a theme of your own.
+- **The built-in Clássico** is Grafite with square corners: the same colours, no curve on cards, tables,
+  buttons, fields, lists, menus, dialogs, tabs, badges, counters, the wizard steps, the page panel and the active
+  item of the bar. The avatar, the toggle, the radio and the status dots stay round. It is offered in Theme (and
+  Appearance) next to Grafite; `themes(classic: false)` leaves it out of the user menu.
 - **The editor** has the name, "Available in Appearance", the panels that open with the theme, and per mode
   (light and dark) the primary colour, the secondary colour (links, the chosen tab, info badges and the second
   chart colour), the bar (the top bar and the frame around the page are always one colour; a sidebar sits on it
   and takes the bar's letters), the active item (the place you are in, on the bar and in the sidebar:
   Automatic follows the bar, or a colour of its own with letters that pick light or dark by themselves), the
-  page background and the cards (raised or the same as the page).
+  page background and the cards (raised or the same as the page). Corners (Rounded or Square) holds for the whole
+  panel in both modes, so any theme can be square like Clássico.
   "Generate" picks dark colours from the light ones. A background image (JPG, PNG or WebP up to 2 MB) goes
   behind the page with a veil of the page colour per mode, on the home page only or on every page, and on the
   sign-in screen if asked; the panel keeps a lighter copy and drops what the camera wrote into the file.
@@ -254,14 +260,18 @@ and `grafite_user_themes`, and the built-in Grafite as the first theme.
 - **Theme**, in the user menu, opens the themes offered in Appearance plus the panel's own, and the mode
   (Light, Dark, System) next to them. The theme is saved in the account; the mode in the browser, the same one
   Filament's light and dark switch uses, which stays as it is. It shows only when the panel lets people choose
-  and there is more than one theme. With few themes the cards take the whole width; on a phone it opens from
-  the bottom.
+  and there is more than one theme. A click shows the theme or the mode on the page at once (colours, background
+  image, logos); Cancel, the cross or Esc put the page back, and Save keeps it. With few themes the cards take the
+  whole width; on a phone it opens from the bottom.
 - **Appearance**, with `appearanceMode: true`, puts the mode (Light, Dark, System) in the same dialog as the
   theme and takes the place of Filament's switch. The mode is saved in the account, so it follows the person to
   any browser, and the item shows even where the panel does not let people pick a theme.
 - **Permissions** follow Shield's names: `ViewAny:Theme`, `Create:Theme`, `Update:Theme`, `Delete:Theme`.
   Without spatie/laravel-permission, or before Shield generates them, everyone who reaches the panel may use
   Settings > Themes; once they exist, only the roles given them (and `super_admin`).
+- **Square corners in your own CSS**: the stylesheet multiplies its fixed radii by `--g-k` (1, or 0 for a square
+  theme), so `border-radius: calc(8px * var(--g-k, 1))` follows the theme. Filament's own `--radius-*` go to 0 as
+  well, and so do the Launchpad tiles (`--lp-tile-radius`, from filament-launchpad 1.22.0).
 - The built-in Grafite writes exactly the stylesheet of 1.0.0, so a panel that never publishes a theme looks
   the same. The background image and the check over it need PHP's GD; without it the image is kept as it came
   and the editor's check in the browser stands alone.
@@ -271,7 +281,8 @@ and `grafite_user_themes`, and the built-in Grafite as the first theme.
 The stylesheet and the chart script are published to `public/css/anselmocossa/filament-theme-grafite/` and
 `public/js/anselmocossa/filament-theme-grafite/`. Run
 `php artisan filament:assets` after every update of the package (Filament's `filament:upgrade` script does it
-for you if it is in your `post-autoload-dump`).
+for you if it is in your `post-autoload-dump`), and `php artisan migrate` when a version brings a migration
+(1.2.0 adds the corners of each theme and Clássico).
 
 ## Testing
 

@@ -27,7 +27,7 @@ class GrafiteServiceProvider extends PackageServiceProvider
             ->name('filament-theme-grafite')
             ->hasViews()
             ->hasTranslations()
-            ->hasMigrations(['2026_12_02_000001_create_grafite_theme_tables'])
+            ->hasMigrations(['2026_12_02_000001_create_grafite_theme_tables', '2026_12_03_000001_add_corners_to_grafite_themes'])
             ->runsMigrations();
     }
 

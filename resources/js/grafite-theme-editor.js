@@ -246,6 +246,8 @@ function editor(root, wire, C) {
         o.secondary = v.secondary;
         o['secondary-soft'] = mix(v.page, v.secondary, light ? 0.1 : 0.18);
         o.link = v.secondary;
+        // The preview's corners: its radii are multiplied by --s-k (ThemeCss::preview()).
+        o.k = S.edit.corners === 'square' ? '0' : '1';
         o.__barLight = barLight;
 
         return o;
@@ -352,6 +354,7 @@ function editor(root, wire, C) {
             + '</div></section>'
             + '<section class="card"><div class="card-h"><div><h2>' + esc(T.colours.title) + '</h2><p>' + esc(T.colours.description) + '</p></div>'
             + '<div class="seg sm" role="group" aria-label="' + esc(T.colours.mode_label) + '">' + segMode() + '</div></div><div class="card-b" id="ge-colours"></div></section>'
+            + '<section class="card"><div class="card-h"><div><h2>' + esc(T.shape.title) + '</h2><p>' + esc(T.shape.description) + '</p></div></div><div class="card-b" id="ge-shape"></div></section>'
             + '<section class="card"><div class="card-h"><div><h2>' + esc(T.background.title) + '</h2><p>' + esc(T.background.description) + '</p></div>'
             + '<div class="seg sm" id="ge-bg-seg" role="group" aria-label="' + esc(T.background.mode_label) + '">' + segMode() + '</div></div><div class="card-b" id="ge-bg"></div></section>'
             + '<section class="card"><div class="card-h"><div><h2>' + esc(T.logos.title) + '</h2><p>' + esc(T.logos.description) + '</p></div></div><div class="card-b" id="ge-logos"></div></section>'
@@ -364,6 +367,7 @@ function editor(root, wire, C) {
             + '</div>';
 
         renderColours();
+        renderShape();
         renderBg();
         renderLogos();
         updatePreview();
@@ -442,6 +446,16 @@ function editor(root, wire, C) {
             + '<small class="hint">' + esc(img ? T.colours.cards_image : T.colours.cards_hint) + '</small></div>';
 
         $('colours').innerHTML = html;
+    }
+
+    /* The corners: the same in both modes, so outside the colours. */
+    function renderShape() {
+        const square = S.edit.corners === 'square';
+
+        $('shape').innerHTML = '<div class="field"><span class="flabel" id="ge-lbl-corners">' + esc(T.shape.corners) + '</span><div class="tg" role="group" aria-labelledby="ge-lbl-corners">'
+            + '<button type="button" data-act="corners" data-corners="rounded" aria-pressed="' + !square + '"><i></i>' + esc(T.shape.rounded) + '</button>'
+            + '<button type="button" data-act="corners" data-corners="square" aria-pressed="' + square + '"><i></i>' + esc(T.shape.square) + '</button></div>'
+            + '<small class="hint">' + esc(T.shape.hint) + '</small></div>';
     }
 
     function renderBg() {
@@ -835,6 +849,7 @@ function editor(root, wire, C) {
 
         return {
             name: e.name,
+            corners: e.corners === 'square' ? 'square' : 'rounded',
             in_appearance: !!e.in_appearance,
             light: e.light,
             dark: e.dark,
@@ -939,6 +954,12 @@ function editor(root, wire, C) {
                 e[S.mode].cards = a.getAttribute('data-cards');
                 renderColours();
                 updateChecks();
+                updatePreview();
+                dirty();
+                break;
+            case 'corners':
+                e.corners = a.getAttribute('data-corners') === 'square' ? 'square' : 'rounded';
+                renderShape();
                 updatePreview();
                 dirty();
                 break;

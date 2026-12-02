@@ -43,6 +43,32 @@ class ThemeCss
         .':is(.fi-ta-cell,.fi-in-entry) .fi-badge.fi-color-info{--g-dot:var(--g-s)}';
 
     /**
+     * Square corners: Grafite's own radii (the --g-* ones and the fixed ones,
+     * which read --g-k), Filament's --radius-* and the Launchpad's go to zero,
+     * as do the few parts Filament rounds fully that are boxes (the checkbox,
+     * a tooltip, an icon's backdrop, a step of a wizard, a day of the
+     * calendar). The avatar, the toggle, the radio and the status dots stay round.
+     */
+    public const SQUARE = ''
+        .':root{--g-k:0;--g-r:0;--g-rc:0;--g-rs:0;--g-panel-r:0;'
+        .'--radius-xs:0;--radius-sm:0;--radius-md:0;--radius-lg:0;--radius-xl:0;--radius-2xl:0;--radius-3xl:0;'
+        .'--lp-tile-radius:0;--lp-badge-radius:0;--lp-bottom-radius:0;--lp-bottom-pill-radius:0}'
+        .'input[type=checkbox].fi-checkbox-input,.tippy-box,'
+        .'.fi-empty-state .fi-empty-state-icon-bg,.fi-ta-empty-state .fi-ta-empty-state-icon-bg,'
+        .'.fi-modal>.fi-modal-window-ctn>.fi-modal-window .fi-modal-icon-bg,'
+        .'.fi-sc-wizard-header .fi-sc-wizard-header-step .fi-sc-wizard-header-step-btn .fi-sc-wizard-header-step-icon-ctn,'
+        .'.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar .fi-fo-date-time-picker-calendar-day{border-radius:0}';
+
+    /**
+     * The CSS of a theme's corners: nothing for rounded ones, as the
+     * stylesheet is rounded already.
+     */
+    public static function corners(string $corners): string
+    {
+        return ThemeValues::corners($corners) === ThemeValues::SQUARE ? static::SQUARE : '';
+    }
+
+    /**
      * @param  array{light: array<string, string>, dark: array<string, string>}  $values
      */
     public static function css(array $values): string
@@ -163,7 +189,7 @@ class ThemeCss
      * @param  array<string, string>  $v
      * @return array<string, string>
      */
-    public static function preview(array $v, string $mode, ?float $veil = null, ?string $imageUrl = null): array
+    public static function preview(array $v, string $mode, ?float $veil = null, ?string $imageUrl = null, string $corners = ThemeValues::ROUNDED): array
     {
         $light = $mode === 'light';
         $o = $light
@@ -201,6 +227,8 @@ class ThemeCss
         $o['secondary'] = $v['secondary'];
         $o['secondary-soft'] = Colour::mix($v['page'], $v['secondary'], $light ? 0.1 : 0.18);
         $o['link'] = $v['secondary'];
+        // The preview's corners: its radii are multiplied by --s-k.
+        $o['k'] = ThemeValues::corners($corners) === ThemeValues::SQUARE ? '0' : '1';
 
         return $o;
     }

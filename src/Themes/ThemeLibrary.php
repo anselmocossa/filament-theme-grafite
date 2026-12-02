@@ -16,8 +16,8 @@ use Throwable;
 class ThemeLibrary
 {
     /**
-     * A new draft with the published colours, image and logos of $base. The
-     * files are copied, so deleting the base later leaves the copy whole.
+     * A new draft with the published colours, corners, image and logos of
+     * $base. The files are copied, so deleting the base later leaves the copy whole.
      */
     public static function create(Theme $base, string $name): Theme
     {
@@ -25,6 +25,7 @@ class ThemeLibrary
 
         $theme = new Theme([
             'name' => Str::limit(trim($name), 60, ''),
+            'corners' => $base->corners(),
             'status' => Theme::DRAFT,
             'in_appearance' => false,
             'light' => $values['light'],
@@ -98,7 +99,7 @@ class ThemeLibrary
         $out = [];
 
         foreach ($panels ?? static::panels() as $id => $panel) {
-            $opens = $panel['theme'] === null ? $theme->built_in : $panel['theme'] === $theme->getKey();
+            $opens = $panel['theme'] === null ? static::isGrafite($theme) : $panel['theme'] === $theme->getKey();
 
             if ($opens) {
                 $out[$id] = $panel['label'];
@@ -118,7 +119,7 @@ class ThemeLibrary
     {
         foreach (ThemeResolver::make()->panels() as $id => $panel) {
             $row = PanelTheme::for($id);
-            $opens = $row->theme_id === null ? $theme->built_in : $row->theme_id === $theme->getKey();
+            $opens = $row->theme_id === null ? static::isGrafite($theme) : $row->theme_id === $theme->getKey();
 
             if (in_array($id, $panels, true)) {
                 $row->theme_id = $theme->getKey();
@@ -130,6 +131,15 @@ class ThemeLibrary
         }
 
         ThemeResolver::make()->forget();
+    }
+
+    /**
+     * A panel with no theme of its own opens with the built-in Grafite (not
+     * with Clássico, which comes with the plugin too).
+     */
+    protected static function isGrafite(Theme $theme): bool
+    {
+        return $theme->is(ThemeResolver::make()->builtIn());
     }
 
     /**
@@ -145,6 +155,7 @@ class ThemeLibrary
             $mode,
             $url !== null ? $background['veil'][$mode] : null,
             $url,
+            $theme->corners(),
         ));
     }
 

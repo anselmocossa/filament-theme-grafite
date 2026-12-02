@@ -145,6 +145,14 @@ return [
             'cards_hint' => 'Destacados: brancos no claro e um tom acima no escuro.',
             'cards_image' => 'Com imagem de fundo ficam sempre destacados, para se lerem bem.',
         ],
+        'shape' => [
+            'title' => 'Forma',
+            'description' => 'Vale para o painel todo, nos dois modos.',
+            'corners' => 'Cantos',
+            'rounded' => 'Arredondados',
+            'square' => 'Rectos',
+            'hint' => 'Rectos tira a curva a cartões, tabelas, botões, campos, menus, separadores e etiquetas. O avatar, o interruptor, o botão de rádio e os pontos de estado ficam redondos.',
+        ],
         'checks' => [
             'letters_white' => 'Letras brancas',
             'letters_dark' => 'Letras escuras',

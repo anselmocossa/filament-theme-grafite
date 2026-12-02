@@ -4,6 +4,27 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-02
+
+### Added
+
+- Clássico, a second built-in theme: Grafite's colours with square corners on cards, tables, buttons, fields,
+  lists, menus, dialogs, tabs, badges, counters, the wizard steps, the page panel and the active item of the bar.
+  The avatar, the toggle, the radio and the status dots stay round. It is offered in Theme and Appearance, and a
+  click shows it at once like any other theme. A migration adds it (run `php artisan migrate`).
+- Corners (Rounded or Square) in the theme editor, under Shape: any theme can be square, in both modes, with the
+  preview and the thumbnails drawn the same way. A duplicate keeps the corners of its source.
+- `themes(classic: false)` keeps Clássico out of the user menu.
+- `--g-k` in the stylesheet (1, or 0 for a square theme): every fixed radius is multiplied by it, so custom CSS
+  can follow the theme. A square theme also sets Filament's `--radius-*` and the Launchpad's tile, badge and
+  bottom bar radii to 0.
+
+### Changed
+
+- Theme and Appearance in the user menu show the pick as soon as it is clicked, before Save: the theme's colours,
+  Filament's primary shades, its background image and logos, and the mode. Cancel, the cross or Esc put the page
+  back as it was. Save keeps it and reloads the page only when the theme changed.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

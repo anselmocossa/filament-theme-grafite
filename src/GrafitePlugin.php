@@ -16,6 +16,7 @@ use Filament\Grafite\Search\GrafiteGlobalSearchProvider;
 use Filament\Grafite\Themes\Colour;
 use Filament\Grafite\Themes\ThemeCss;
 use Filament\Grafite\Themes\ThemeResolver;
+use Filament\Grafite\Themes\ThemeValues;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Platform;
@@ -79,6 +80,8 @@ class GrafitePlugin implements Plugin
     protected bool $hasAppearance = true;
 
     protected bool $hasAppearanceMode = false;
+
+    protected bool $hasClassicTheme = true;
 
     protected string | Closure | null $themesNavigationGroup = null;
 
@@ -308,7 +311,8 @@ class GrafitePlugin implements Plugin
      *  - Settings > Themes lists them and opens the editor, with a live preview
      *    and the contrast checks; changes stay in a draft until Publish.
      *  - Every panel opens with a theme (the built-in Grafite until told
-     *    otherwise), chosen in Settings > Themes.
+     *    otherwise), chosen in Settings > Themes. Clássico comes with the
+     *    plugin too: Grafite's colours with square corners.
      *  - Theme, in the user menu, lets each person pick another theme where the
      *    panel allows it, and the mode next to it (kept in the browser, as
      *    Filament's own light, dark and system switch does; that switch stays).
@@ -324,6 +328,7 @@ class GrafitePlugin implements Plugin
      *     ->themes(appearanceMode: true)               // Appearance: theme and mode in one dialog
      *     ->themes(navigationGroup: 'Settings', navigationSort: 90)
      *     ->themes(disk: 's3')                         // where background images and logos go
+     *     ->themes(classic: false)                     // Clássico is not offered in the user menu
      *
      * Settings > Themes asks Shield for the Theme permissions (ViewAny:Theme,
      * Create:Theme, Update:Theme, Delete:Theme) when spatie/laravel-permission
@@ -338,6 +343,7 @@ class GrafitePlugin implements Plugin
         string | Closure | null $navigationGroup = null,
         ?int $navigationSort = null,
         string $disk = 'public',
+        bool $classic = true,
     ): static {
         $this->hasThemes = $condition;
         $this->themesLabel = $label;
@@ -347,8 +353,18 @@ class GrafitePlugin implements Plugin
         $this->themesNavigationGroup = $navigationGroup;
         $this->themesNavigationSort = $navigationSort;
         $this->themesDisk = $disk;
+        $this->hasClassicTheme = $classic;
 
         return $this;
+    }
+
+    /**
+     * Whether people may pick the built-in Clássico (square corners) in the
+     * user menu. A panel can still open with it, set in Settings > Themes.
+     */
+    public function hasClassicTheme(): bool
+    {
+        return $this->hasClassicTheme;
     }
 
     public function hasThemes(): bool
@@ -625,9 +641,24 @@ class GrafitePlugin implements Plugin
     {
         $href = FilamentAsset::getStyleHref('grafite', GrafiteServiceProvider::PACKAGE);
         $current = $panel !== null ? $this->currentTheme($panel) : null;
+        $withMode = $panel !== null && $this->hasAppearanceMode();
 
-        if ($current !== null && ! $current['theme']->built_in) {
-            $css = ThemeCss::css($current['theme']->values());
+        return new HtmlString(
+            '<link rel="stylesheet" href="'.e($href).'" data-navigate-track />'
+            .'<style id="grafite-primary">'.$this->themeCss($panel, $current['theme'] ?? null).'</style>'
+            .$this->renderModeScript($withMode ? ($current['mode'] ?? null) : null)
+            .$this->renderChartsScript()
+        );
+    }
+
+    /**
+     * What the page head holds for a theme: its colours for light and dark,
+     * then the layout options. Appearance swaps it to show a theme at once.
+     */
+    public function themeCss(?Panel $panel, ?Theme $theme): string
+    {
+        if ($theme !== null && ! $theme->built_in) {
+            $css = ThemeCss::css($theme->values());
         } else {
             $tokens = $this->primaryTokens();
             $css = ':root{'.$this->cssVars($tokens['light']).'}'
@@ -636,20 +667,65 @@ class GrafitePlugin implements Plugin
 
         $css .= $this->layoutCss();
 
+        // After the layout, so square corners win over roundedPanel().
+        $css .= ThemeCss::corners($theme?->corners() ?? ThemeValues::ROUNDED);
+
         // With appearanceMode, Appearance holds the light/dark switch, so
         // Filament's own one in the user menu goes, to keep a single place for it.
-        $withMode = $panel !== null && $this->hasAppearanceMode();
-
-        if ($withMode && Filament::auth()->check()) {
+        if ($panel !== null && $this->hasAppearanceMode() && Filament::auth()->check()) {
             $css .= '.fi-dropdown-list:has(>.fi-theme-switcher){display:none}';
         }
 
-        return new HtmlString(
-            '<link rel="stylesheet" href="'.e($href).'" data-navigate-track />'
-            .'<style id="grafite-primary">'.$css.'</style>'
-            .$this->renderModeScript($withMode ? ($current['mode'] ?? null) : null)
-            .$this->renderChartsScript()
-        );
+        return $css;
+    }
+
+    /**
+     * Everything Appearance needs to show a theme as soon as it is clicked,
+     * before it is saved: the head's colours, Filament's primary shades, the
+     * background image of this page and the logos (null: leave the logo alone).
+     *
+     * @return array{css: string, primary: string, image: string, logos: array{light: ?string, dark: ?string}}
+     */
+    public function preview(Panel $panel, Theme $theme): array
+    {
+        return [
+            'css' => $this->themeCss($panel, $theme),
+            'primary' => $this->primaryShadesCss($theme),
+            'image' => $this->themeImageCss($panel, $theme),
+            'logos' => [
+                'light' => $this->previewLogo($panel, $theme, 'light'),
+                'dark' => $this->previewLogo($panel, $theme, 'dark') ?? $this->previewLogo($panel, $theme, 'light'),
+            ],
+        ];
+    }
+
+    /**
+     * Filament's --primary-* shades for a theme, as boot() registers them.
+     */
+    public function primaryShadesCss(Theme $theme): string
+    {
+        $primary = $theme->built_in ? $this->primary : $theme->values()['light']['primary'];
+        $palette = $this->isNeutral($primary) ? $this->neutralPalette() : Color::generatePalette($primary);
+        $out = '';
+
+        foreach ($palette as $shade => $value) {
+            if (is_string($value)) {
+                $out .= '--primary-'.$shade.':'.Color::convertToOklch($value).';';
+            }
+        }
+
+        return ':root{'.$out.'}';
+    }
+
+    protected function previewLogo(Panel $panel, Theme $theme, string $mode): ?string
+    {
+        if (! $this->hasWrappedLogos || $this->panelLogos === null) {
+            return null;
+        }
+
+        $logo = $this->themeLogoFor($panel, $theme, $mode, $this->panelLogos['light'], $this->panelLogos['dark']);
+
+        return is_string($logo) && $logo !== '' ? $logo : null;
     }
 
     /**
@@ -675,27 +751,31 @@ class GrafitePlugin implements Plugin
      */
     protected function renderThemeImage(Panel $panel): HtmlString
     {
-        $current = $this->currentTheme($panel);
-        $theme = $current['theme'] ?? null;
+        $css = $this->themeImageCss($panel, $this->currentTheme($panel)['theme'] ?? null);
+
+        return new HtmlString($css === '' ? '' : '<style id="grafite-theme-image">'.$css.'</style>');
+    }
+
+    /**
+     * A theme's background image on this page, or '' where it has none.
+     */
+    public function themeImageCss(Panel $panel, ?Theme $theme): string
+    {
         $background = $theme?->backgroundImage();
 
         if ($theme === null || $background === null) {
-            return new HtmlString('');
+            return '';
         }
 
         $signIn = $this->isSignInPage($panel);
 
         if ($signIn ? ! $background['login'] : ($background['where'] === 'home' && ! $this->isHomePage($panel))) {
-            return new HtmlString('');
+            return '';
         }
 
         $url = Theme::url($background['path']);
 
-        if ($url === null) {
-            return new HtmlString('');
-        }
-
-        return new HtmlString('<style id="grafite-theme-image">'.ThemeCss::background($theme->values(), $background, $url, $signIn).'</style>');
+        return $url === null ? '' : ThemeCss::background($theme->values(), $background, $url, $signIn);
     }
 
     public function isSignInPage(Panel $panel): bool
@@ -808,15 +888,18 @@ class GrafitePlugin implements Plugin
 
     protected function themeLogo(Panel $panel, string $mode, mixed $light, mixed $dark): string | Htmlable | null
     {
+        return $this->themeLogoFor($panel, $this->currentTheme($panel)['theme'] ?? null, $mode, $light, $dark);
+    }
+
+    protected function themeLogoFor(Panel $panel, ?Theme $theme, string $mode, mixed $light, mixed $dark): string | Htmlable | null
+    {
         $ownLight = $panel->evaluate($light);
         $ownDark = $panel->evaluate($dark);
-        $current = $this->currentTheme($panel);
 
-        if ($current === null || $current['theme']->built_in) {
+        if ($theme === null || $theme->built_in) {
             return $mode === 'light' ? $ownLight : $ownDark;
         }
 
-        $theme = $current['theme'];
         $logos = $theme->logoFiles();
         $forLight = Theme::url($logos['light']['path'] ?? null) ?? $ownLight;
         $forDark = Theme::url($logos['dark']['path'] ?? null) ?? $ownDark ?? $ownLight;

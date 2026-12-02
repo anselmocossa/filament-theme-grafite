@@ -250,6 +250,7 @@ class EditTheme extends Page
 
         $data = [
             'name' => $name,
+            'corners' => ThemeValues::corners($state['corners'] ?? null),
             'in_appearance' => (bool) ($state['in_appearance'] ?? false),
             'light' => $values['light'],
             'dark' => $values['dark'],

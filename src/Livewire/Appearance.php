@@ -33,8 +33,8 @@ class Appearance extends Component
     }
 
     /**
-     * Saves the pick. The page reloads afterwards (see the view): the
-     * colours are written in the page head.
+     * Saves the pick, which the dialog already shows. The page reloads
+     * afterwards when the theme changed (see the view).
      */
     public function save(int | string | null $theme, ?string $mode = null): bool
     {
@@ -59,6 +59,10 @@ class Appearance extends Component
         $resolver->choose($this->panel, $user, $themeId, $mode);
         $resolver->forget();
 
+        // The dialog already shows the pick (see the view); a new render here
+        // would also work out the previews for the Livewire address, not the page's.
+        $this->skipRender();
+
         return true;
     }
 
@@ -72,8 +76,19 @@ class Appearance extends Component
         /** @var list<Theme> $options */
         $options = $resolver->allowsChoice($this->panel) ? $resolver->options($this->panel)->all() : [];
 
+        $options = count($options) > 1 ? $options : [];
+        $panel = Filament::getPanel($this->panel);
+        $plugin = $panel === null ? null : ThemeResolver::pluginOf($panel);
+        $previews = [];
+
+        // What each theme looks like on this page, applied as soon as it is clicked.
+        foreach ($plugin === null ? [] : $options as $option) {
+            $previews[$option->getKey()] = $plugin->preview($panel, $option);
+        }
+
         return view('filament-theme-grafite::appearance', [
-            'options' => count($options) > 1 ? $options : [],
+            'options' => $options,
+            'previews' => $previews,
             'own' => $own->getKey(),
             'selected' => $current['theme']->getKey(),
             'mode' => $this->withMode ? $current['mode'] : null,
