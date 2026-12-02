@@ -1,10 +1,11 @@
 {
     "name": "anselmocossa/filament-theme-grafite",
-    "description": "Grafite: a calm, neutral theme for Filament v4 and v5 panels. Charcoal primary, hairlines instead of heavy shadows, Geist, an inset content panel. Works with or without anselmocossa/filament-launchpad.",
+    "description": "Grafite: a calm, neutral theme for Filament v4 and v5 panels. Charcoal primary, hairlines instead of heavy shadows, Geist, an inset content panel and charts that read at a glance. Works with or without anselmocossa/filament-launchpad.",
     "keywords": [
         "filament",
         "filament-plugin",
         "filament-theme",
+        "charts",
         "laravel",
         "theme"
     ],

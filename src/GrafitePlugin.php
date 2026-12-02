@@ -47,6 +47,11 @@ class GrafitePlugin implements Plugin
 
     protected bool $hasSearchResultsPage = false;
 
+    /**
+     * @var array{enabled: bool, palette: bool, animate: bool, table: bool, extras: bool}
+     */
+    protected array $charts = ['enabled' => true, 'palette' => true, 'animate' => true, 'table' => true, 'extras' => false];
+
     protected ?GlobalSearchProvider $innerSearchProvider = null;
 
     public static function make(): static
@@ -186,6 +191,58 @@ class GrafitePlugin implements Plugin
     }
 
     /**
+     * Grafite charts, on by default for every ChartWidget of the panel: the eight
+     * Grafite colours in a fixed order, thin lines and bars, a dashed series as a
+     * grey reference, an HTML tooltip with the change against the reference, the
+     * series as keys with their totals, a chart/table switch, the period as
+     * buttons, keyboard and screen reader support, an empty state.
+     *
+     *     ->charts(palette: false)  // keep each widget's own colours
+     *     ->charts(animate: false)  // no drawing-in
+     *     ->charts(table: false)    // no chart/table switch
+     *     ->charts(extras: true)    // the sentence and the peak mark on every chart
+     *     ->charts(false)           // Filament's charts, untouched
+     *
+     * A widget asks for the rest in getOptions(), under 'plugins' => ['grafite' => [...]].
+     */
+    public function charts(bool $condition = true, bool $palette = true, bool $animate = true, bool $table = true, bool $extras = false): static
+    {
+        $this->charts = [
+            'enabled' => $condition,
+            'palette' => $palette,
+            'animate' => $animate,
+            'table' => $table,
+            'extras' => $extras,
+        ];
+
+        return $this;
+    }
+
+    public function hasCharts(): bool
+    {
+        return $this->charts['enabled'];
+    }
+
+    /**
+     * What the chart script reads from window.GrafiteCharts: the panel options
+     * and the strings in the panel's language.
+     *
+     * @return array{palette: bool, animate: bool, table: bool, extras: bool, strings: array<string, string>}
+     */
+    public function chartSettings(): array
+    {
+        $strings = __('filament-theme-grafite::charts');
+
+        return [
+            'palette' => $this->charts['palette'],
+            'animate' => $this->charts['animate'],
+            'table' => $this->charts['table'],
+            'extras' => $this->charts['extras'],
+            'strings' => is_array($strings) ? $strings : [],
+        ];
+    }
+
+    /**
      * The search provider the panel had before searchResultsPage() wrapped it.
      */
     public function getInnerSearchProvider(): ?GlobalSearchProvider
@@ -240,7 +297,15 @@ class GrafitePlugin implements Plugin
             $vars['search-results-max'] = 'none';
         }
 
-        return $vars === [] ? '' : ':root{'.$this->cssVars($vars).'}';
+        $css = $vars === [] ? '' : ':root{'.$this->cssVars($vars).'}';
+
+        // charts(palette: false) or charts(false): the Launchpad KPI sparklines
+        // keep their own colours too (initial makes the tile's fallback apply).
+        if (! $this->hasCharts() || ! $this->charts['palette']) {
+            $css .= ':root:root:root{--lp-sparkline:initial;}';
+        }
+
+        return $css;
     }
 
     public function register(Panel $panel): void
@@ -330,7 +395,25 @@ class GrafitePlugin implements Plugin
         return new HtmlString(
             '<link rel="stylesheet" href="'.e($href).'" data-navigate-track />'
             .'<style id="grafite-primary">'.$css.'</style>'
+            .$this->renderChartsScript()
         );
+    }
+
+    /**
+     * The chart script goes in the <head>, before Filament loads its chart
+     * component: that component registers the plugins it finds when it loads.
+     */
+    public function renderChartsScript(): string
+    {
+        if (! $this->hasCharts()) {
+            return '';
+        }
+
+        $src = FilamentAsset::getScriptSrc('grafite-charts', GrafiteServiceProvider::PACKAGE);
+        $settings = json_encode($this->chartSettings(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?: '{}';
+
+        return '<script>window.GrafiteCharts='.$settings.'</script>'
+            .'<script src="'.e($src).'" data-navigate-track></script>';
     }
 
     /**

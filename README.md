@@ -1,15 +1,56 @@
 # Grafite for Filament
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/anselmocossa/filament-theme-grafite.svg?style=flat-square)](https://packagist.org/packages/anselmocossa/filament-theme-grafite)
+[![Total Downloads](https://img.shields.io/packagist/dt/anselmocossa/filament-theme-grafite.svg?style=flat-square)](https://packagist.org/packages/anselmocossa/filament-theme-grafite)
+[![License](https://img.shields.io/packagist/l/anselmocossa/filament-theme-grafite.svg?style=flat-square)](LICENSE.md)
+
+<img src="art/cover.png" alt="Grafite for Filament" class="filament-hidden">
+
 A calm, neutral theme for Filament v4 and v5 panels.
 
 - Neutrals do most of the screen. Colour only marks the primary action, state and selection.
 - 1px hairlines instead of heavy shadows. One font: Geist, with tabular numbers in tables and stats.
 - The page sits in an inset panel over a grey frame, with a sidebar or with top navigation.
 - Dark mode has its own values. It is not an inversion of the light one.
-- Plain CSS. No Vite or Tailwind build step in your app.
+- Charts that read at a glance: every `ChartWidget` of the panel gets the palette, the tooltip, the series
+  totals and a table view, with no change to the widgets.
+- Plain CSS and one small script. No Vite or Tailwind build step in your app.
 - Knows [`anselmocossa/filament-launchpad`](https://github.com/anselmocossa/filament-launchpad):
-  the tiles follow the theme, and so do the spaces, in the topbar (`topbarNavigation()`) or in the
-  sub-menu at the top of the page panel (`subNavigation()`).
+  the tiles follow the theme, and so do the spaces, in the topbar (`topbarNavigation()`), in the
+  sub-menu at the top of the page panel (`subNavigation()`) or in the tab bar of phones (`bottomNavigation()`).
+
+## Screenshots
+
+![Shop dashboard](art/cover.png)
+*A dashboard: stats with the change as a pill, charts with the headline figure, the series totals and the period
+in the header.*
+
+![Dark mode](art/dark.png)
+*Dark mode has its own values: bars turn horizontal when the labels don't fit, the average is a labelled line,
+the part of a bar over the budget is hatched.*
+
+![Charts with a tooltip](art/charts.png)
+*The tooltip lists the series and the change against the target; the cards in a row share their height and the
+sentence under each chart lines up.*
+
+![Doughnut and ranked list](art/breakdown.png)
+*A doughnut with the total in the middle and its slices as a list; a long top 10 as a ranked list.*
+
+![A table](art/table.png)
+*Tables with a 42px header row, quiet row actions and status badges as neutral pills with a coloured dot.*
+
+![A form](art/form.png)
+*Fields with a hairline, tabs on the left, form actions on the right.*
+
+![Search results page](art/search.png)
+*`searchResultsPage()`: every result of the global search, grouped by resource, with tabs and pages.*
+
+![Launchpad](art/launchpad.png)
+*With the Launchpad: the spaces beside the logo and the KPI tiles in the chart colour.*
+
+<img src="art/mobile.png" alt="Grafite on a phone" width="320">
+
+*On a phone: one-row topbar, charts that fit the width, the Launchpad tab bar at the bottom.*
 
 ## Installation
 
@@ -37,7 +78,8 @@ GrafitePlugin::make()
     ->insetPanel(false)       // the page panel fills the window, no grey margin around it
     ->brandDivider()          // a short separator between the logo and the top navigation
     ->centeredSearch()        // the global search in the middle of the topbar, wider
-    ->searchResultsPage();    // Enter in the global search opens a page with every result
+    ->searchResultsPage()     // Enter in the global search opens a page with every result
+    ->charts(extras: true);   // the charts with a sentence and the peak marked (see Charts)
 ```
 
 - A near-black primary is treated as neutral: buttons are charcoal in light mode and near-white in dark mode.
@@ -80,6 +122,71 @@ GrafitePlugin::make()
 - Below 640px the tabs go on to a second row, the table search shrinks beside its buttons and the rich editor
   tools wrap one by one, so nothing runs past the edge.
 
+## Charts
+
+Every `ChartWidget` of the panel takes the Grafite look by itself; there is nothing to change in the widgets:
+
+- Eight colours in a fixed order, chosen so that neighbours stay apart for colour blindness, with their own steps
+  in dark mode. A dashed dataset is a reference (a target, last year) and takes the grey. A ninth series is grey
+  rather than a made-up colour.
+- Lines with a soft fill that fades to the axis, bars with rounded ends and a 2px gap, compact numbers on the
+  value axis (12K, 1.5M) and the year left out of the dates when they share it. Bars turn horizontal when the
+  labels don't fit under them.
+- A tooltip that lists the series with their values and, against a reference, the change: "+5.5% vs Target".
+- The series as chips with their total (the last value for a running total, the average for a percentage);
+  clicking one hides it.
+- A filter with 2 to 4 options becomes a segmented control in the card header, beside a chart/table switch.
+- An empty state when every value is zero, instead of a flat line on the floor.
+- Doughnut and pie with the total in the middle and the slices as a list with their shares.
+- The keyboard moves through the points with the arrow keys, and a screen reader hears the values.
+- The cards in a row share their height, and what sits at the bottom of each card lines up.
+
+The panel options:
+
+```php
+GrafitePlugin::make()
+    ->charts(palette: false)  // keep each widget's own colours
+    ->charts(animate: false)  // no drawing-in
+    ->charts(table: false)    // no chart/table switch
+    ->charts(extras: true)    // a sentence under every chart and its peak marked
+    ->charts(false);          // Filament's charts, untouched
+```
+
+What the data alone cannot tell, a widget says in its options, under `plugins.grafite`:
+
+```php
+protected function getOptions(): array
+{
+    return [
+        'plugins' => [
+            'grafite' => [
+                'headline' => 'sum',     // a figure over the chart: sum, avg, last, max or min
+                'unit' => 'orders',      // the word after the figure
+                'compare' => true,       // the change of the figure against the reference dataset
+                'better' => 'down',      // which way is good, for the colour of the change (up by default)
+                'mark' => 'max',         // a dot and the value on max, min or last; ['top' => 2] for the two highest
+                'lines' => ['avg'],      // lines across: avg, median, or ['value' => 100, 'label' => 'Budget']
+                'emphasis' => 'max',     // one bar in colour (max, min or last), the others lighter
+                'values' => true,        // the value at the end of each bar
+                'scale' => 'sequential', // one colour, light to dark by value, for bars that are one measure
+                'as' => 'list',          // a ranked list instead of a bar chart
+                'progress' => 1,         // a meter of the first dataset against dataset 1 (a budget)
+                'prefix' => '$',         // around the numbers ('%' is added when the label has one)
+                'suffix' => ' h',
+                'insight' => true,       // a sentence under the chart: the peak, the share, the days over the line
+            ],
+        ],
+    ];
+}
+```
+
+Chart.js reads `plugins` as its own option, so these sit next to the usual `scales` and `plugins.legend`, which
+keep working. The colours are CSS variables (`--g-chart-1` to `--g-chart-8`, `--g-chart-ref`, light and dark):
+override them in the panel theme to use other colours.
+
+With the Launchpad, the KPI sparklines take the first chart colour too, over the chart grid line
+(`--lp-sparkline`, `--lp-sparkline-base`); `charts(palette: false)` leaves each tile its own colour.
+
 ## Stats
 
 A stat reads as label, figure, then the change. Put the unit in `<small>` and the change in `<strong>`:
@@ -100,7 +207,8 @@ Stat::make('Revenue', new HtmlString('86,420 <small>MT</small>'))
 
 ## Updating
 
-The stylesheet is published to `public/css/anselmocossa/filament-theme-grafite/`. Run
+The stylesheet and the chart script are published to `public/css/anselmocossa/filament-theme-grafite/` and
+`public/js/anselmocossa/filament-theme-grafite/`. Run
 `php artisan filament:assets` after every update of the package (Filament's `filament:upgrade` script does it
 for you if it is in your `post-autoload-dump`).
 

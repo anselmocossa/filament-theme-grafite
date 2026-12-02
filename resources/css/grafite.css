@@ -1525,6 +1525,10 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
     --lp-tile-icon: var(--g-text2);
     --lp-shadow: 0 0 0 1px var(--g-card-bd), var(--g-sh-xs);
     --lp-shadow-hover: 0 0 0 1px var(--g-border-strong), 0 4px 10px -4px rgba(9, 9, 11, 0.12);
+    /* KPI sparklines (Launchpad 1.21): every tile in the first chart colour, on
+     * the chart grid line, so the tile says what it is and not the colour. */
+    --lp-sparkline: var(--g-chart-1);
+    --lp-sparkline-base: var(--g-chart-grid);
 
     /* The tab bar at the bottom of phones (Launchpad bottomNavigation()): the
      * panel colour, the hairline on top, the current tab on the muted pill. The
@@ -2046,4 +2050,793 @@ mark.g-hit {
     font-family: var(--mono-font-family, ui-monospace, monospace);
     font-size: 12px;
     font-weight: 500;
+}
+
+/* Charts (GrafitePlugin::charts()) ------------------------------------------------
+ * resources/js/grafite-charts.js restyles every ChartWidget and builds the card
+ * around the canvas: headline, series keys, tooltip, table, sentence. The eight
+ * colours keep this order: each one stays far from its neighbour for colour
+ * blindness (ΔE 9.1 in light, 8.4 in dark, target 8). Dark has its own steps,
+ * not the light ones inverted. A dashed series is a reference and takes the grey.
+ * Override any --g-chart-* variable in the panel theme to use other colours. */
+
+:root {
+    --g-chart-1: #2a78d6;
+    --g-chart-2: #eb6834;
+    --g-chart-3: #1baf7a;
+    --g-chart-4: #eda100;
+    --g-chart-5: #e87ba4;
+    --g-chart-6: #008300;
+    --g-chart-7: #6250d6;
+    --g-chart-8: #e34948;
+    --g-chart-ref: #a1a1aa;
+    --g-chart-seq-1: #d6e6f8;
+    --g-chart-seq-2: #a6c7ef;
+    --g-chart-seq-3: #6aa1e4;
+    --g-chart-seq-4: #2a78d6;
+    --g-chart-seq-5: #1a4f91;
+    --g-chart-grid: #efeff1;
+    --g-chart-cross: #d4d4d8;
+    --g-chart-surface: var(--g-card);
+    --g-chart-tip: #ffffff;
+    --g-chart-tip-bd: #e4e4e7;
+    --g-chart-tip-shadow: 0 1px 3px rgba(9, 9, 11, 0.06), 0 8px 24px -12px rgba(9, 9, 11, 0.18);
+    --g-chart-good: #15803d;
+    --g-chart-good-bg: rgba(22, 163, 74, 0.1);
+    --g-chart-bad: #b91c1c;
+    --g-chart-bad-bg: rgba(220, 38, 38, 0.08);
+}
+
+html.dark {
+    --g-chart-1: #3987e5;
+    --g-chart-2: #d95926;
+    --g-chart-3: #199e70;
+    --g-chart-4: #c98500;
+    --g-chart-5: #d55181;
+    --g-chart-6: #0ca30c;
+    --g-chart-7: #9085e9;
+    --g-chart-8: #e66767;
+    --g-chart-ref: #71717a;
+    --g-chart-seq-1: #1b3150;
+    --g-chart-seq-2: #1f4e86;
+    --g-chart-seq-3: #2c6fc2;
+    --g-chart-seq-4: #3987e5;
+    --g-chart-seq-5: #8ebcf2;
+    --g-chart-grid: rgba(255, 255, 255, 0.06);
+    --g-chart-cross: rgba(255, 255, 255, 0.16);
+    --g-chart-tip: #1f1f23;
+    --g-chart-tip-bd: rgba(255, 255, 255, 0.1);
+    --g-chart-tip-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    --g-chart-good: #4ade80;
+    --g-chart-good-bg: rgba(34, 197, 94, 0.14);
+    --g-chart-bad: #f87171;
+    --g-chart-bad-bg: rgba(248, 113, 113, 0.14);
+}
+
+/* Widgets side by side are as tall as the tallest in the row: the card fills
+ * its grid cell. In a chart the sentence goes to the bottom of the card, so the
+ * hairlines above the sentences line up from card to card. */
+.fi-wi-widget > .fi-section {
+    height: 100%;
+}
+
+.fi-wi-chart > .fi-section,
+.fi-wi-chart > .fi-section > .fi-section-content-ctn,
+.fi-wi-chart > .fi-section .fi-section-content,
+.fi-wi-chart > .fi-section .fi-section-content > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.fi-wi-chart > .fi-section > .fi-section-content-ctn,
+.fi-wi-chart > .fi-section .fi-section-content,
+.fi-wi-chart > .fi-section .fi-section-content > div,
+.fi-wi-chart .fi-wi-chart-canvas-ctn.g-chart {
+    flex: 1 1 auto;
+}
+
+.g-chart > .g-chart-foot {
+    margin-top: auto;
+}
+
+/* Filament reads the grid and tick colours from these spans. */
+.fi-wi-chart .fi-wi-chart-grid-color {
+    color: var(--g-chart-grid);
+}
+
+.fi-wi-chart .fi-wi-chart-text-color {
+    color: var(--g-muted);
+}
+
+/* The container becomes a column: headline, keys, plot, sentence. The plot box
+ * takes the aspect ratio Filament gave the container, so the canvas keeps the
+ * size it had. */
+.fi-wi-chart .fi-wi-chart-canvas-ctn.g-chart {
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 14px;
+    aspect-ratio: auto;
+}
+
+.g-chart > .fi-wi-chart-bg-color,
+.g-chart > .fi-wi-chart-border-color,
+.g-chart > .fi-wi-chart-grid-color,
+.g-chart > .fi-wi-chart-text-color {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.g-chart-head:empty,
+.g-chart-chips:empty,
+.g-chart-foot:empty {
+    display: none;
+}
+
+.g-chart-body {
+    position: relative;
+    min-width: 0;
+}
+
+.g-chart-plot {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.g-chart:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio) .g-chart-plot {
+    aspect-ratio: 1.5;
+}
+
+.g-chart-plot > canvas {
+    display: block;
+}
+
+.g-chart-plot > canvas:focus-visible,
+.g-chart-chip:focus-visible,
+.g-chart-seg button:focus-visible {
+    outline: 2px solid var(--g-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Period and view, in the section header. The period buttons stand in for the
+ * widget's own select (getFilters() with 4 options or fewer), which stays in the
+ * page, hidden, and still drives the widget. */
+.fi-wi-chart .fi-section-header:has(.g-chart-tools) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+.fi-wi-chart .fi-section-header-after-ctn:has(> .g-chart-tools) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fi-wi-chart:has(.g-chart-period) .fi-wi-chart-filter.fi-input-wrp {
+    display: none;
+}
+
+.g-chart-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fi-section-header > .g-chart-tools {
+    margin-inline-start: auto;
+}
+
+.g-chart-tools-inline {
+    justify-content: flex-end;
+}
+
+.g-chart-seg {
+    display: inline-flex;
+    padding: 2px;
+    gap: 2px;
+    border-radius: 8px;
+    background: var(--g-muted-bg);
+}
+
+.g-chart-seg button {
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--g-muted);
+    cursor: pointer;
+}
+
+.g-chart-seg button:hover {
+    color: var(--g-text);
+}
+
+.g-chart-seg button[aria-pressed="true"] {
+    background: var(--g-card);
+    color: var(--g-text);
+    box-shadow: 0 0 0 1px var(--g-card-bd), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.g-chart-seg-icons button {
+    display: grid;
+    place-items: center;
+    padding: 5px 7px;
+}
+
+.g-chart-seg svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
+/* Headline: the figure, its unit, the change as a pill and what it compares with. */
+.g-chart-head {
+    display: grid;
+    gap: 8px;
+}
+
+.g-chart-figure-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+}
+
+.g-chart-figure {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+}
+
+.g-chart-unit {
+    margin-inline-start: -4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--g-muted);
+}
+
+.g-chart-vs {
+    font-size: 12.5px;
+    color: var(--g-muted);
+}
+
+.g-chart-pill {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--g-muted-bg);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--g-text);
+}
+
+.g-chart-pill:has(svg) {
+    padding-inline-start: 6px;
+}
+
+.g-chart-pill svg {
+    width: 12px;
+    height: 12px;
+}
+
+.g-chart-pill-good {
+    background: var(--g-chart-good-bg);
+    color: var(--g-chart-good);
+}
+
+.g-chart-pill-bad {
+    background: var(--g-chart-bad-bg);
+    color: var(--g-chart-bad);
+}
+
+.g-chart-meter {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--g-muted-bg);
+}
+
+.g-chart-meter i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+.g-chart-meter-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--g-muted);
+}
+
+.g-chart-meter-legend strong {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+}
+
+/* Series keys with their totals: a click hides the series, hovering dims the rest. */
+.g-chart-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.g-chart-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    box-shadow: 0 0 0 1px var(--g-card-bd);
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--g-muted);
+    cursor: pointer;
+}
+
+.g-chart-chip:hover {
+    background: var(--g-hover);
+}
+
+.g-chart-chip-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+}
+
+.g-chart-chip[aria-pressed="false"] {
+    opacity: 0.55;
+}
+
+.g-chart-chip[aria-pressed="false"] .g-chart-chip-name {
+    text-decoration: line-through;
+}
+
+.g-chart-key {
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--k);
+}
+
+.g-chart-key-bar,
+.g-chart-key-dot {
+    width: 8px;
+    height: 8px;
+}
+
+.g-chart-key-dot {
+    border-radius: 50%;
+}
+
+.g-chart-key-ref {
+    background: repeating-linear-gradient(90deg, var(--k) 0 3px, transparent 3px 5px);
+}
+
+/* Tooltip: every series at that point, then the change against the reference. */
+.g-chart-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    min-width: 150px;
+    max-width: 260px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--g-chart-tip);
+    box-shadow: 0 0 0 1px var(--g-chart-tip-bd), var(--g-chart-tip-shadow);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--g-text);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s, left 0.08s, top 0.08s;
+}
+
+.g-chart-tip-title {
+    margin-bottom: 4px;
+    color: var(--g-muted);
+}
+
+.g-chart-tip-row {
+    display: grid;
+    grid-template-columns: 12px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    line-height: 1.65;
+}
+
+.g-chart-tip-row strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.g-chart-tip-row > span:last-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--g-muted);
+}
+
+.g-chart-tip-row > .g-chart-tip-text {
+    grid-column: 2 / -1;
+}
+
+.g-chart-tip-row > .g-chart-tip-text:last-child {
+    color: var(--g-text);
+}
+
+.g-chart-tip-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--g-line);
+    color: var(--g-muted);
+}
+
+.g-chart-tip-foot .g-chart-pill {
+    padding-block: 1px;
+    font-size: 11.5px;
+}
+
+/* Nothing to draw: the card says so instead of a line lying on the floor. */
+.g-chart-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: none;
+    place-items: center;
+    align-content: center;
+    gap: 6px;
+    padding: 20px;
+    border-radius: 10px;
+    background: linear-gradient(var(--g-muted-bg), var(--g-muted-bg)), var(--g-card);
+    font-size: 13px;
+    text-align: center;
+    color: var(--g-muted);
+}
+
+.g-chart-body > .g-chart-empty {
+    position: relative;
+    min-height: 160px;
+}
+
+.g-chart-is-empty .g-chart-empty {
+    display: grid;
+}
+
+.g-chart-is-empty .g-chart-rank {
+    display: none;
+}
+
+.g-chart-empty strong {
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.g-chart-empty svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* The sentence under the chart. */
+.g-chart-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--g-line);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--g-muted);
+}
+
+.g-chart-foot svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 2.5px;
+}
+
+.g-chart-foot strong {
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.g-chart-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Table view. */
+.g-chart-table {
+    display: none;
+    overflow: auto;
+}
+
+.g-chart-view-table .g-chart-table {
+    display: block;
+}
+
+.g-chart-view-table .g-chart-plot,
+.g-chart-view-table .g-chart-slices,
+.g-chart-view-table .g-chart-rank,
+.g-chart-view-table .g-chart-chips {
+    display: none;
+}
+
+.g-chart-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.g-chart-table th,
+.g-chart-table td {
+    padding: 7px 12px 7px 0;
+    border-bottom: 1px solid var(--g-line);
+    text-align: start;
+    white-space: nowrap;
+}
+
+.g-chart-table th:last-child,
+.g-chart-table td:last-child {
+    padding-inline-end: 0;
+}
+
+.g-chart-table th {
+    position: sticky;
+    top: 0;
+    background: var(--g-card);
+    font-weight: 500;
+    color: var(--g-muted);
+}
+
+.g-chart-table td {
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+}
+
+.g-chart-table .g-n {
+    text-align: end;
+}
+
+/* Doughnut and pie: the figure in the middle, the parts listed beside it. */
+.g-chart-doughnut .g-chart-body,
+.g-chart-pie .g-chart-body {
+    display: grid;
+    align-items: center;
+    gap: 20px;
+}
+
+@container (min-width: 480px) {
+    .g-chart-doughnut .g-chart-body,
+    .g-chart-pie .g-chart-body {
+        grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+        gap: 28px;
+    }
+}
+
+.g-chart-doughnut .g-chart-plot,
+.g-chart-pie .g-chart-plot {
+    width: 100%;
+    max-width: 220px;
+    margin-inline: auto;
+}
+
+.g-chart-doughnut:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio) .g-chart-plot,
+.g-chart-pie:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio) .g-chart-plot {
+    aspect-ratio: 1;
+}
+
+.g-chart-centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    max-width: 58%;
+    text-align: center;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+.g-chart-centre strong {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+}
+
+.g-chart-centre span {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--g-muted);
+}
+
+.g-chart-centre small {
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-muted);
+}
+
+.g-chart-slices {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.g-chart-slices li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto 5ch;
+    align-items: center;
+    gap: 5px 10px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.g-chart-slices li.g-chart-on {
+    background: var(--g-muted-bg);
+}
+
+.g-chart-slices .g-chart-key {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.g-chart-slice-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--g-text2);
+}
+
+.g-chart-slice-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--g-text);
+}
+
+.g-chart-slice-share {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--g-muted);
+}
+
+.g-chart-slice-bar {
+    grid-column: 2 / -1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--g-line);
+}
+
+.g-chart-slice-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+/* 'as' => 'list': horizontal bars as a ranked list, the bar behind the name. */
+.g-chart-as-list .g-chart-plot {
+    display: none;
+}
+
+.g-chart-rank {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.g-chart-rank li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.g-chart-rank-n {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--g-faint);
+}
+
+.g-chart-rank-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    min-width: 0;
+}
+
+.g-chart-rank-track i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 6px;
+    background: var(--fill);
+    transition: background 0.15s;
+}
+
+.g-chart-rank li:hover .g-chart-rank-track i {
+    background: var(--fill-on);
+}
+
+.g-chart-rank-name {
+    position: relative;
+    padding: 0 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--g-text);
+}
+
+.g-chart-rank-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: end;
+    color: var(--g-text);
+}
+
+.g-chart-rank-value small {
+    display: inline-block;
+    min-width: 4.5ch;
+    margin-inline-start: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--g-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .g-chart-tip,
+    .g-chart-rank-track i {
+        transition: none;
+    }
 }
