@@ -48,6 +48,8 @@ GrafitePlugin::make()
   and the hairline and squares the corners. `insetPanel(false)` drops the grey margin at the sides and the
   bottom: the panel fills the window under the grey topbar, with straight corners and no line around it, and
   the page sits 16px from the edge, in line with the topbar.
+- The panel has the same hairline all round, the top included, and its top edge stays under the topbar when
+  the page scrolls: the rounded corners and the hairline keep their place and the content slides in under them.
 - `brandDivider()` draws the separator of the design between the logo and the top navigation: 20px tall,
   12px after the logo and 10px before the first item. It is off by default, and a topbar without navigation
   never shows it.

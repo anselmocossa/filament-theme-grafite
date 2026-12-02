@@ -99,19 +99,50 @@ html.dark {
 
 /* GrafitePlugin::roundedPanel(false) sets --g-panel-r to 0; insetPanel(false)
  * also sets --g-panel-gap to 0 and drops the hairline and the shadow, so the
- * panel fills the window under the topbar and only its colour sets it apart. */
+ * panel fills the window under the topbar and only its colour sets it apart.
+ * The panel starts 1px under the topbar (--g-panel-top): its hairline is drawn
+ * outside it, and the topbar would cover the top one, leaving the line on the
+ * sides only. */
 .fi-main-ctn {
     width: auto;
     min-width: 0;
-    margin: 0 var(--g-panel-gap, 8px) var(--g-panel-gap, 8px);
+    margin: var(--g-panel-top, 1px) var(--g-panel-gap, 8px) var(--g-panel-gap, 8px);
     background-color: var(--g-panel);
     border-radius: var(--g-panel-r, var(--g-rc));
     box-shadow: var(--g-panel-shadow, 0 0 0 1px var(--g-panel-ring), var(--g-sh-sm));
 }
 
+/* The top edge of the panel stays put when the page scrolls: a strip as tall
+ * as the corner radius sticks under the topbar and draws that edge (the round
+ * corners, the hairline down the sides and the grey outside the corners), so
+ * the content slides in under it instead of the corners scrolling away. At the
+ * top of the page it lies exactly over the real edge. insetPanel(false) turns
+ * it off (--g-panel-edge), as there is no edge to keep. */
+.fi-main-ctn::before {
+    content: "";
+    display: var(--g-panel-edge, block);
+    position: sticky;
+    top: var(--g-panel-top, 1px);
+    z-index: 25;
+    flex: none;
+    height: max(var(--g-panel-r, var(--g-rc)), 1px);
+    margin-bottom: calc(-1 * max(var(--g-panel-r, var(--g-rc)), 1px));
+    background-color: var(--g-panel);
+    border-radius: var(--g-panel-r, var(--g-rc)) var(--g-panel-r, var(--g-rc)) 0 0;
+    box-shadow:
+        0 0 0 1px var(--g-panel-ring),
+        0 0 0 var(--g-panel-r, var(--g-rc)) var(--g-canvas);
+    clip-path: inset(-1px -1px 0 -1px);
+    pointer-events: none;
+}
+
+.fi-body-has-topbar .fi-main-ctn::before {
+    top: calc(56px + var(--g-panel-top, 1px));
+}
+
 .fi-body.fi-body-has-top-navigation .fi-main-ctn,
 .fi-body:not(.fi-body-has-navigation) .fi-main-ctn {
-    min-height: calc(100dvh - 56px - var(--g-panel-gap, 8px));
+    min-height: calc(100dvh - 56px - var(--g-panel-top, 1px) - var(--g-panel-gap, 8px));
 }
 
 /* Filament's own page margins (16, 24, 32px), unless insetPanel(false) set
@@ -1494,6 +1525,25 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
     --lp-tile-icon: var(--g-text2);
     --lp-shadow: 0 0 0 1px var(--g-card-bd), var(--g-sh-xs);
     --lp-shadow-hover: 0 0 0 1px var(--g-border-strong), 0 4px 10px -4px rgba(9, 9, 11, 0.12);
+
+    /* The tab bar at the bottom of phones (Launchpad bottomNavigation()): the
+     * panel colour, the hairline on top, the current tab on the muted pill. The
+     * -dark names point at the same --g-* values, which switch with the mode. */
+    --lp-bottom-bg: var(--g-panel);
+    --lp-bottom-border: var(--g-border);
+    --lp-bottom-text: var(--g-muted);
+    --lp-bottom-active: var(--g-text);
+    --lp-bottom-pill: var(--g-muted-bg);
+    /* bottomNavigation(floating: true): the bar keeps the panel's side margin,
+     * its corners and a line all round, lifted a little off the page. */
+    --lp-bottom-inset: var(--g-panel-gap, 8px);
+    --lp-bottom-radius: var(--g-panel-r, var(--g-rc));
+    --lp-bottom-shadow: 0 0 0 1px var(--g-border), var(--g-sh-sm), 0 8px 24px -12px rgba(9, 9, 11, 0.25);
+    --lp-bottom-bg-dark: var(--g-panel);
+    --lp-bottom-border-dark: var(--g-border);
+    --lp-bottom-text-dark: var(--g-muted);
+    --lp-bottom-active-dark: var(--g-text);
+    --lp-bottom-pill-dark: var(--g-muted-bg);
 }
 
 /* The Launchpad sub-menu (subNavigation()): the spaces in a bar at the top of
@@ -1502,7 +1552,7 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
  * Filament's 4rem inline, hence !important). The brand divider belongs to the
  * topbar, not to this bar. */
 .fi-launchpad-bar-ctn {
-    top: 56px !important;
+    top: calc(56px + var(--g-panel-top, 1px)) !important;
 }
 
 .fi-topbar.fi-launchpad-bar {

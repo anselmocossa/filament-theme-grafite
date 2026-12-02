@@ -55,7 +55,7 @@ it('lets the panel fill the window with insetPanel(false), with straight corners
 
     expect($plugin->hasInsetPanel())->toBeFalse()
         ->and($plugin->hasRoundedPanel())->toBeFalse()
-        ->and($plugin->layoutCss())->toBe(':root{--g-panel-r:0;--g-panel-gap:0;--g-panel-shadow:none;--g-page-x:16px;}');
+        ->and($plugin->layoutCss())->toBe(':root{--g-panel-r:0;--g-panel-gap:0;--g-panel-shadow:none;--g-panel-edge:none;--g-panel-top:0;--g-page-x:16px;}');
 });
 
 it('draws no line between the logo and the navigation unless asked', function (): void {

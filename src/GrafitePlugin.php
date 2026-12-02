@@ -220,6 +220,8 @@ class GrafitePlugin implements Plugin
         if (! $this->hasInsetPanel) {
             $vars['panel-gap'] = '0';
             $vars['panel-shadow'] = 'none';
+            $vars['panel-edge'] = 'none';
+            $vars['panel-top'] = '0';
             $vars['page-x'] = '16px';
         }
 

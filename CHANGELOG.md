@@ -4,6 +4,22 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-02
+
+### Added
+
+- The `--lp-bottom-*` colours for the bottom navigation of the Launchpad (`bottomNavigation()`), from the
+  Grafite panel, border and muted tokens, in light and dark. With `floating: true` the bar keeps the panel's
+  side margin and corners, with a line all round and a light lift off the page.
+
+### Changed
+
+- The top edge of the page panel has the hairline of the sides: the panel starts 1px under the topbar, which
+  used to cover that line.
+- The top edge of the page panel stays under the topbar when the page scrolls: the rounded corners and the
+  hairline keep their place and the content slides in under them. `insetPanel(false)` has no edge and is
+  left as it was.
+
 ## [0.2.2] - 2026-12-02
 
 ### Changed
