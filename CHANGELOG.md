@@ -4,6 +4,14 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-03
+
+### Fixed
+
+- Stats cards: a long description no longer runs past the card's edge. The description and its pill wrap inside the
+  card (the pill grows a line), a long label wraps, and a long value breaks instead of overflowing. Only the bold
+  figure inside the pill stays on one line. Short descriptions look the same as before.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added

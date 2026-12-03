@@ -1393,20 +1393,27 @@ html.dark .fi-global-search-results-ctn {
  *         ->descriptionColor('success')
  *
  * A coloured description without <strong> becomes a pill as a whole.
+ *
+ * Nothing in the card runs past its edge: a long label or description wraps
+ * inside the card (the pill grows a line), and a long value drops its unit
+ * to the next line. Only the <strong> figure stays on one line.
  */
 
 .fi-wi-stats-overview-stat {
     padding: 20px 22px;
+    min-width: 0;
 }
 
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-content {
     row-gap: 8px;
+    min-width: 0;
 }
 
 .fi-wi-stats-overview-stat-label {
     font-size: 13.5px;
     line-height: 20px;
     font-weight: 500;
+    overflow-wrap: anywhere;
     color: var(--g-muted);
 }
 
@@ -1416,7 +1423,7 @@ html.dark .fi-global-search-results-ctn {
     font-weight: 600;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     color: var(--g-text);
 }
 
@@ -1432,30 +1439,40 @@ html.dark .fi-global-search-results-ctn {
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description.fi-color {
     margin-top: 2px;
     gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    align-items: flex-start;
     font-size: 13px;
     line-height: 20px;
-    white-space: nowrap;
     color: var(--g-muted);
 }
 
 .fi-wi-stats-overview-stat-description > span {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 2px 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .fi-wi-stats-overview-stat-description strong,
 .fi-wi-stats-overview-stat-description.fi-color:not(.fi-color-gray) > span:not(:has(strong)) {
-    height: 20px;
-    padding: 0 6px;
+    min-height: 20px;
+    padding: 1px 6px;
     display: inline-flex;
     align-items: center;
     border-radius: var(--g-rs);
     background-color: var(--color-50, var(--g-muted-bg));
     color: var(--color-700, var(--g-text2));
     font-size: 12px;
+    line-height: 18px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
+}
+
+.fi-wi-stats-overview-stat-description strong {
+    white-space: nowrap;
 }
 
 html.dark .fi-wi-stats-overview-stat-description strong,
@@ -1472,6 +1489,8 @@ html.dark .fi-wi-stats-overview-stat-description.fi-color:not(.fi-color-gray) > 
 .fi-wi-stats-overview-stat-description > .fi-icon {
     width: 14px;
     height: 14px;
+    flex-shrink: 0;
+    margin-top: 3px;
 }
 
 /* With ->chart([...]) the line runs along the bottom edge, below the change,
