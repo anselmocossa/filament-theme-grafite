@@ -89,3 +89,13 @@ it('writes no em dash in the chart strings', function (string $locale): void {
 
     expect($text)->not->toContain("\u{2014}");
 })->with(['en', 'pt', 'pt_PT']);
+
+it('lets a chart with maxHeight drop the ratio on Filament 4 and 5 alike', function (): void {
+    // Filament 5 renamed the class of a chart with maxHeight; with the old name alone the plot kept 1.5:1 while the
+    // canvas stopped at maxHeight, and the card had an empty band under the chart.
+    $css = file_get_contents(__DIR__.'/../../resources/css/grafite.css');
+
+    expect($css)
+        ->toContain('.g-chart:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot')
+        ->toContain('.g-chart-doughnut:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot');
+});

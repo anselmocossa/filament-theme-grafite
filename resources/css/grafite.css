@@ -2206,7 +2206,11 @@ html.dark {
     min-width: 0;
 }
 
-.g-chart:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio) .g-chart-plot {
+/* A chart with maxHeight has no ratio: Filament 4 marks it with
+ * fi-wi-chart-canvas-ctn-no-aspect-ratio, Filament 5 with
+ * fi-wi-chart-frame-no-aspect-ratio. Without both, the plot box kept 1.5:1 while
+ * the canvas stopped at maxHeight, and the card had a gap under the chart. */
+.g-chart:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot {
     aspect-ratio: 1.5;
 }
 
@@ -2674,8 +2678,8 @@ html.dark {
     margin-inline: auto;
 }
 
-.g-chart-doughnut:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio) .g-chart-plot,
-.g-chart-pie:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio) .g-chart-plot {
+.g-chart-doughnut:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot,
+.g-chart-pie:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot {
     aspect-ratio: 1;
 }
 

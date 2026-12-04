@@ -4,6 +4,16 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.3] - 2026-12-04
+
+### Fixed
+
+- A chart widget with `maxHeight` on Filament 5 had an empty band under the chart, as tall as the card was wide:
+  Filament 5 marks such a chart with `fi-wi-chart-frame-no-aspect-ratio` (Filament 4 used
+  `fi-wi-chart-canvas-ctn-no-aspect-ratio`), so the plot box kept its 1.5:1 ratio (1:1 for a doughnut or a pie)
+  while the canvas stopped at `maxHeight`. Both names are read now, so the plot is as tall as the canvas and the
+  cards beside it are no taller than they need to be.
+
 ## [1.2.2] - 2026-12-04
 
 ### Fixed
