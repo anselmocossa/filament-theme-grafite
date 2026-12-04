@@ -4,7 +4,7 @@
 [![Total Downloads](https://img.shields.io/packagist/dt/anselmocossa/filament-theme-grafite.svg?style=flat-square)](https://packagist.org/packages/anselmocossa/filament-theme-grafite)
 [![License](https://img.shields.io/packagist/l/anselmocossa/filament-theme-grafite.svg?style=flat-square)](LICENSE.md)
 
-<img src="art/cover.png" alt="Grafite for Filament" class="filament-hidden">
+<img src="https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/directory-cover.jpg" alt="Grafite for Filament: dashboard widgets in light and dark modes" class="filament-hidden">
 
 A calm, neutral theme for Filament v4 and v5 panels.
 
@@ -21,34 +21,34 @@ A calm, neutral theme for Filament v4 and v5 panels.
 
 ## Screenshots
 
-![Shop dashboard](art/cover.png)
+![Shop dashboard](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/cover.png)
 *A dashboard: stats with the change as a pill, charts with the headline figure, the series totals and the period
 in the header.*
 
-![Dark mode](art/dark.png)
+![Dark mode](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/dark.png)
 *Dark mode has its own values: bars turn horizontal when the labels don't fit, the average is a labelled line,
 the part of a bar over the budget is hatched.*
 
-![Charts with a tooltip](art/charts.png)
+![Charts with a tooltip](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/charts.png)
 *The tooltip lists the series and the change against the target; the cards in a row share their height and the
 sentence under each chart lines up.*
 
-![Doughnut and ranked list](art/breakdown.png)
+![Doughnut and ranked list](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/breakdown.png)
 *A doughnut with the total in the middle and its slices as a list; a long top 10 as a ranked list.*
 
-![A table](art/table.png)
+![A table](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/table.png)
 *Tables with a 42px header row, quiet row actions and status badges as neutral pills with a coloured dot.*
 
-![A form](art/form.png)
+![A form](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/form.png)
 *Fields with a hairline, tabs on the left, form actions on the right.*
 
-![Search results page](art/search.png)
+![Search results page](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/search.png)
 *`searchResultsPage()`: every result of the global search, grouped by resource, with tabs and pages.*
 
-![Launchpad](art/launchpad.png)
+![Launchpad](https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/launchpad.png)
 *With the Launchpad: the spaces beside the logo and the KPI tiles in the chart colour.*
 
-<img src="art/mobile.png" alt="Grafite on a phone" width="320">
+<img src="https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/mobile.png" alt="Grafite on a phone" width="320">
 
 *On a phone: one-row topbar, charts that fit the width, the Launchpad tab bar at the bottom.*
 
