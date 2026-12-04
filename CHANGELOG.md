@@ -4,6 +4,14 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2026-12-04
+
+### Fixed
+
+- A theme with a coloured bar painted the global search's letters in the bar's light colour but left the field
+  white, so what was typed could not be read. The bar's field colour now reaches the field Filament 5 draws inside
+  the search (`.fi-input-wrp`), and the outline follows it.
+
 ## [1.2.1] - 2026-12-03
 
 ### Fixed

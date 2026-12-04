@@ -26,8 +26,9 @@ class ThemeCss
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-topbar-item.fi-active .fi-topbar-item-btn{background-color:var(--g-bar-active);box-shadow:var(--g-bar-active-ring)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-topbar-item.fi-active :is(.fi-topbar-item-label,.fi-topbar-item-btn>.fi-icon,.fi-topbar-item-btn>.fi-topbar-item-icon,.fi-topbar-item-btn>.fi-topbar-group-toggle-icon){color:var(--g-bar-active-text)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-topbar-nav-groups::before{background-color:var(--g-bar-divider)}'
-        .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field{--tw-ring-color:var(--g-bar-field-bd)}'
-        .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field:not(.fi-disabled){background-color:var(--g-bar-field)}'
+        .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field,.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp{--tw-ring-color:var(--g-bar-field-bd)}'
+        // Filament 5 draws the field's white on the .fi-input-wrp inside the search field, so the bar's field colour goes there too.
+        .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field:not(.fi-disabled),.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field:not(.fi-disabled) .fi-input-wrp{background-color:var(--g-bar-field)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input{color:var(--g-bar-text)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input::placeholder,.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp-prefix>.fi-icon{color:var(--g-bar-muted)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp-label{background-color:var(--g-bar-hover);box-shadow:inset 0 0 0 1px var(--g-bar-field-bd);color:var(--g-bar-muted)}'

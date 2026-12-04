@@ -175,3 +175,11 @@ it('gives the preview the corners of the theme', function (): void {
     expect(ThemeCss::preview($light, 'light')['k'])->toBe('1')
         ->and(ThemeCss::preview($light, 'light', corners: 'square')['k'])->toBe('0');
 });
+
+it('paints the global search field of a coloured bar, inner wrapper included', function (): void {
+    // Filament 5 draws the field's white on the .fi-input-wrp inside .fi-global-search-field: without it the bar's
+    // light letters were typed on white and could not be read.
+    expect(ThemeCss::RULES)
+        ->toContain('.fi-global-search-field:not(.fi-disabled) .fi-input-wrp{background-color:var(--g-bar-field)}')
+        ->toContain('.fi-global-search-field .fi-input{color:var(--g-bar-text)}');
+});
