@@ -4,7 +4,7 @@
 [![Total Downloads](https://img.shields.io/packagist/dt/anselmocossa/filament-theme-grafite.svg?style=flat-square)](https://packagist.org/packages/anselmocossa/filament-theme-grafite)
 [![License](https://img.shields.io/packagist/l/anselmocossa/filament-theme-grafite.svg?style=flat-square)](LICENSE.md)
 
-<img src="https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/directory-cover.jpg" alt="Grafite for Filament: dashboard widgets in light and dark modes" class="filament-hidden">
+<img src="https://raw.githubusercontent.com/anselmocossa/filament-theme-grafite/main/art/directory-cover-screenshot.jpg" alt="Grafite for Filament: the shop dashboard in light mode" class="filament-hidden">
 
 A calm, neutral theme for Filament v4 and v5 panels.
 
