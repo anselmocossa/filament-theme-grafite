@@ -4,6 +4,13 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.6] - 2026-12-06
+
+### Changed
+
+- The search suggestions are always as wide as the search field and line up with it, at every screen size
+  (Filament made them 384px and pinned them to the right). With `centeredSearch()` this was already so.
+
 ## [1.2.5] - 2026-12-06
 
 ### Fixed

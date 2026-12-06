@@ -691,6 +691,14 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
     max-width: 100%;
 }
 
+/* The suggestions are always as wide as the search field, at every size (Filament makes them 384px and
+ * pins them to the right, so they did not line up with the field). */
+.fi-topbar .fi-global-search-results-ctn {
+    inset-inline: 0;
+    width: auto;
+    max-width: none;
+}
+
 /* The field never grows past its box: a panel (or another plugin) that gives the search box less
  * room keeps the field inside it, instead of laying it over the bell and the buttons beside it. */
 .fi-topbar .fi-global-search {
@@ -728,12 +736,10 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
         max-width: none;
     }
 
-    /* The suggestions as wide as the field (Filament caps them at 384px on the
-     * right). Unset, the variables fall back to Filament's own values. */
     .fi-topbar:not(:has(.fi-topbar-nav-groups)) .fi-global-search-results-ctn {
-        inset-inline: var(--g-search-results-inset, revert-layer);
-        width: var(--g-search-results-width, revert-layer);
-        max-width: var(--g-search-results-max, revert-layer);
+        inset-inline: var(--g-search-results-inset, 0);
+        width: var(--g-search-results-width, auto);
+        max-width: var(--g-search-results-max, none);
     }
 }
 
