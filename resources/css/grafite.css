@@ -688,6 +688,13 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
 
 .fi-topbar .fi-global-search-field {
     width: 240px;
+    max-width: 100%;
+}
+
+/* The field never grows past its box: a panel (or another plugin) that gives the search box less
+ * room keeps the field inside it, instead of laying it over the bell and the buttons beside it. */
+.fi-topbar .fi-global-search {
+    min-width: 0;
 }
 
 /* On a phone the field gives up what the ☰, the user menu, the gaps and a
@@ -718,6 +725,7 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
 
     .fi-topbar:not(:has(.fi-topbar-nav-groups)) .fi-global-search-field {
         width: var(--g-search-width, 240px);
+        max-width: none;
     }
 
     /* The suggestions as wide as the field (Filament caps them at 384px on the

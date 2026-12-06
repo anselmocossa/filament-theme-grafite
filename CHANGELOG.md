@@ -4,6 +4,14 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.5] - 2026-12-06
+
+### Fixed
+
+- The topbar search no longer lies over the bell and the buttons beside it when the panel gives its box less than
+  240px (a panel theme that shrinks the search on small screens, for example). The field keeps to its box and stays
+  240px where there is room; the centred search (`centeredSearch()`) is unchanged.
+
 ## [1.2.4] - 2026-12-04
 
 ### Documentation
