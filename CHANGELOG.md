@@ -4,6 +4,16 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.8] - 2026-12-07
+
+### Fixed
+
+- Charts side by side in a schema share their height too, as on a dashboard. On a page that places its widgets
+  in a schema (the report pages of filament-reports), a doughnut beside a taller bar chart ended early; the widget
+  now fills the cell the grid gives it.
+- The table view of a doughnut or a pie takes the whole width of the card. It stayed in the 220px column of the
+  ring, so the last column was cut.
+
 ## [1.2.7] - 2026-12-07
 
 ### Fixed

@@ -2173,6 +2173,14 @@ html.dark {
     height: 100%;
 }
 
+/* The same for widgets placed in a schema (a page that lays its widgets out
+ * with Livewire components, such as the report pages of filament-reports): the
+ * grid stretches the schema component, and the widget inside it has to fill it
+ * too, or a short chart beside a tall one ends early. */
+.fi-sc-component > .fi-wi-widget {
+    height: 100%;
+}
+
 .fi-wi-chart > .fi-section,
 .fi-wi-chart > .fi-section > .fi-section-content-ctn,
 .fi-wi-chart > .fi-section .fi-section-content,
@@ -2642,8 +2650,12 @@ html.dark {
     overflow: auto;
 }
 
+/* The table takes the whole body: a doughnut or a pie lays its body out in two
+ * columns (the ring in 220px, the parts beside it), and the table, left alone
+ * in the first, was cut at 220px. */
 .g-chart-view-table .g-chart-table {
     display: block;
+    grid-column: 1 / -1;
 }
 
 .g-chart-view-table .g-chart-plot,
