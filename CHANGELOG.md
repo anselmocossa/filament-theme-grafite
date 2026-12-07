@@ -10,7 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Table pagination is Filament's own again, as in its docs: per page in the middle and the page buttons joined in
   one bordered group. The theme had loose page buttons with per page pushed beside them, which read as a different
-  control from every other Filament table.
+  control from every other Filament table. The per page select keeps Filament's 36px height and ring there, not the
+  theme's 40px field, so it lines up with the page buttons; the counts keep Filament's type too.
 
 ### Fixed
 

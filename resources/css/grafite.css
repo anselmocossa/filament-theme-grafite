@@ -1148,12 +1148,18 @@ html.dark .fi-global-search-results-ctn {
 
 /* Pagination: Filament's own, as in its docs. Counts on the left, per page in
  * the middle, the page buttons joined in one bordered group on the right. The
- * theme only sets the type of the counts. */
+ * per page select drops the theme's 40px field and hairline and goes back to
+ * Filament's (36px, the same ring as the page buttons), so the two controls
+ * line up as they do in Filament. */
 
-.fi-pagination .fi-pagination-overview {
-    font-size: 13.5px;
-    font-weight: 400;
-    color: var(--g-muted);
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp {
+    --tw-ring-color: revert-layer;
+    --tw-shadow: revert-layer;
+    background-color: revert-layer;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select select.fi-select-input {
+    padding-block: revert-layer;
 }
 
 /* Status badges: neutral pill with a coloured dot ---------------------------- */
