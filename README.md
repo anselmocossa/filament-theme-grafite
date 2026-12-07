@@ -120,8 +120,10 @@ GrafitePlugin::make()
 
 ## Small screens
 
-- Below 768px the topbar keeps one row down to 320px: the global search shrinks and drops the shortcut key, and
-  the separator of `brandDivider()` hides once the top navigation folds into its menu.
+- Below 768px the topbar keeps one row down to 320px, whatever sits beside the search (the ☰ of the Launchpad,
+  the bell, the "?" of a help plugin, the user menu): the global search takes the room that is left, up to 240px,
+  and drops the shortcut key, and the separator of `brandDivider()` hides once the top navigation folds into its
+  menu.
 - Toggle buttons, grouped or inline, are one box with the choices joined by the hairline. Below 768px they stack
   into one list, a choice per line, full width.
 - Below 640px the tabs go on to a second row, the table search shrinks beside its buttons and the rich editor

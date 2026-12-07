@@ -4,6 +4,15 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.7] - 2026-12-07
+
+### Fixed
+
+- Below 768px the topbar keeps one row again when more sits beside the search than the ☰ and the user menu. With
+  the Launchpad's `topbarNavigation()`, the bell and the "?" of filament-help, the search kept a fixed width that
+  only left room for two buttons, so at 375px everything after the ☰ went down to a second row. The search now
+  takes the room that is left, up to 240px, and the buttons keep their size. From 768px up nothing changes.
+
 ## [1.2.6] - 2026-12-06
 
 ### Changed

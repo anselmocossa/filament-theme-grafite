@@ -705,12 +705,32 @@ input[type='checkbox'].fi-checkbox-input:not(:checked):not(:indeterminate) {
     min-width: 0;
 }
 
-/* On a phone the field gives up what the ☰, the user menu, the gaps and a
- * scrollbar need (10rem), so the topbar keeps one row down to 320px. No
- * keyboard there, so no shortcut key in the field either. */
+/* On a phone the field takes the room the topbar has left, up to 240px, so the
+ * topbar keeps one row down to 320px whatever sits beside the search: the ☰ of
+ * the Launchpad, the bell, the "?" of a help plugin, the user menu. The end of
+ * the topbar starts from nothing (flex-basis 0) and grows into the free room,
+ * so a topbar that may wrap (the Launchpad lets it below 768px) never pushes it
+ * to a second row; the field is the part that gives way. No keyboard there, so
+ * no shortcut key in the field either. */
 @media (width < 48rem) {
+    .fi-topbar > .fi-topbar-end {
+        flex: 1 1 0%;
+        min-width: 0;
+        justify-content: flex-end;
+        column-gap: 12px;
+    }
+
+    .fi-topbar .fi-topbar-end > * {
+        flex-shrink: 0;
+    }
+
+    .fi-topbar .fi-topbar-end > .fi-global-search-ctn {
+        flex: 0 1 240px;
+        min-width: 40px;
+    }
+
     .fi-topbar .fi-global-search-field {
-        width: min(240px, calc(100vw - 10rem));
+        width: 100%;
     }
 
     .fi-topbar .fi-global-search-field .fi-input-wrp-suffix {
