@@ -4,6 +4,15 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] - 2026-12-07
+
+### Fixed
+
+- The current space in the Launchpad sub-menu (`subNavigation()`) shows again. It took the topbar's mark, a pill
+  in the panel colour, which on that bar (itself on the panel) did not show; with a theme without the ring
+  (`--g-side-act-ring: none`) the current space had no mark at all. It is now a pill tinted with the primary
+  colour, its icon in the primary colour.
+
 ## [1.4.1] - 2026-12-07
 
 ### Fixed

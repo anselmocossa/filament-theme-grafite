@@ -1614,6 +1614,19 @@ html.dark .fi-wi-stats-overview-stat-chart .g-stat-dot {
     content: none;
 }
 
+/* The current space in this bar. The topbar marks it with a pill in the panel
+ * colour, which on this bar (itself on the panel) does not show, and a theme
+ * without the ring (--g-side-act-ring: none) left it with no mark at all. Here
+ * it is a pill tinted with the primary colour, seen in every theme and mode. */
+.fi-launchpad-bar .fi-topbar-item.fi-active .fi-topbar-item-btn {
+    background-color: color-mix(in oklab, var(--g-p) 12%, var(--g-panel));
+    box-shadow: none;
+}
+
+.fi-launchpad-bar .fi-topbar-item.fi-active .fi-topbar-item-btn > .fi-icon {
+    color: var(--g-p);
+}
+
 /* The spaces menu (☰) as the "collapse" button of the design, in the bar and in
  * the topbar on small screens (Launchpad compactMenu()): a 40px square,
  * no fill until hovered, a 20px icon in the muted grey. The icon itself comes
