@@ -2195,10 +2195,15 @@ html.dark {
     aspect-ratio: auto;
 }
 
+/* Filament 5.10 added three more for the tooltip: in the column, each one took a
+ * 14px gap and left an empty strip under the chart. */
 .g-chart > .fi-wi-chart-bg-color,
 .g-chart > .fi-wi-chart-border-color,
 .g-chart > .fi-wi-chart-grid-color,
-.g-chart > .fi-wi-chart-text-color {
+.g-chart > .fi-wi-chart-text-color,
+.g-chart > .fi-wi-chart-tooltip-bg-color,
+.g-chart > .fi-wi-chart-tooltip-text-color,
+.g-chart > .fi-wi-chart-tooltip-border-color {
     position: absolute;
     width: 0;
     height: 0;

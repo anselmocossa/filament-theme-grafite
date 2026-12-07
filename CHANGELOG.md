@@ -4,6 +4,14 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-07
+
+### Fixed
+
+- No empty strip under a chart. Filament 5.10 added three colour spans for the tooltip to the chart container;
+  the theme keeps the others out of its column, not these, so each took a 14px gap and the card ended with about
+  40px of blank space under the axis.
+
 ## [1.3.1] - 2026-12-07
 
 ### Changed
