@@ -41,6 +41,11 @@ function searchPage(int $page = 1): SearchResults
         {
             return $this->tabs($groups, $active);
         }
+
+        public function callRows(array $results, string $query): array
+        {
+            return $this->rows($results, $query);
+        }
     };
 
     $component->paginators['page'] = $page;
@@ -126,4 +131,18 @@ it('pages the groups under all, three at a time, each with its first results', f
         ->and($page[0]['rows'])->toHaveCount(5)
         ->and($page[0]['more'])->toBe(4)
         ->and($paginator->lastPage())->toBe(5);
+});
+
+it('lists a result with empty details without failing, leaving them out', function (): void {
+    $rows = searchPage()->callRows([
+        new Filament\GlobalSearch\GlobalSearchResult(
+            title: 'Anselmo Cossa',
+            url: '/admin/colaboradors/1',
+            details: ['Cargo' => null, 'Unidade' => '', 'Numero' => 168],
+        ),
+    ], 'cossa');
+
+    expect($rows[0]['title']->toHtml())->toBe('Anselmo <mark class="g-hit">Cossa</mark>')
+        ->and(array_column($rows[0]['details'], 'label'))->toBe(['Numero'])
+        ->and($rows[0]['details'][0]['value']->toHtml())->toBe('168');
 });

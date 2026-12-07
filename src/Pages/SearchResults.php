@@ -260,6 +260,11 @@ class SearchResults extends Page
             $details = [];
 
             foreach ($result->details as $label => $value) {
+                // An empty detail would show as a label with nothing after it.
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
                 $details[] = [
                     'label' => $isAssoc ? (string) $label : null,
                     'value' => Highlight::value($value, $query),

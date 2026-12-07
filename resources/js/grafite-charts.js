@@ -26,8 +26,11 @@
     var CFG = window.GrafiteCharts || {};
     var STR = CFG.strings || {};
     var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var FULL = ['line', 'bar', 'doughnut', 'pie', 'scatter', 'bubble'];
+    var FULL = ['line', 'bar', 'doughnut', 'pie', 'polarArea', 'scatter', 'bubble'];
     var PIE = ['doughnut', 'pie'];
+    // A polar area is read like a pie (one value per label, its share of the
+    // whole): the same list of parts, table, tooltip and keys, on a radial scale.
+    var SLICES = PIE.concat('polarArea');
     var POINTS = ['scatter', 'bubble'];
     var FALLBACK = {
         pal: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'],
@@ -375,7 +378,7 @@
             };
 
             st.lite = FULL.indexOf(st.type) < 0;
-            st.pie = PIE.indexOf(st.type) > -1;
+            st.pie = SLICES.indexOf(st.type) > -1;
             st.points = POINTS.indexOf(st.type) > -1;
             st.o = settings(chart);
             st.t = tokens(st);
@@ -595,6 +598,10 @@
                 o.layout.padding = 6;
             }
 
+            if (st.type === 'polarArea') {
+                radial(st, o);
+            }
+
             return;
         }
 
@@ -762,6 +769,22 @@
         }
     }
 
+    // The rings of a polar area stay as faint guides: a few, with the values
+    // small at their edge and no white box behind them (it showed in dark mode).
+    function radial(st, o) {
+        var chart = st.chart;
+        var r = (o.scales = o.scales || {}).r = o.scales.r || {};
+
+        r.ticks = r.ticks || {};
+        set(chart, r, 'ticks.maxTicksLimit', 4);
+        set(chart, r, 'ticks.showLabelBackdrop', false);
+        set(chart, r, 'ticks.z', 1);
+
+        if (unset(chart, r, 'ticks.callback')) {
+            r.ticks.callback = function (x) { return st.fmt(x, true); };
+        }
+    }
+
     /* Formatting ------------------------------------------------------------ */
 
     function formatter(st) {
@@ -880,7 +903,7 @@
             }
 
             var kind = ds.type || st.type;
-            var ref = kind !== 'bar' && !PIE.concat(POINTS).includes(kind) && Array.isArray(ds.__g.dash) && ds.__g.dash.length > 0;
+            var ref = kind !== 'bar' && !SLICES.concat(POINTS).includes(kind) && Array.isArray(ds.__g.dash) && ds.__g.dash.length > 0;
             var values = (ds.data || []).map(toNum);
             var r = { i: i, kind: kind, ref: ref, flat: ref && isFlat(values), values: values, label: ds.label || '' };
 
@@ -917,7 +940,7 @@
                 ds.hidden = !!st.hidden[i];
             }
 
-            if (PIE.indexOf(r.kind) > -1 || r.kind === 'polarArea') {
+            if (SLICES.indexOf(r.kind) > -1) {
                 stylePie(st, ds, r);
             } else if (r.kind === 'bar') {
                 styleBar(st, ds, r, stacked);
@@ -1069,7 +1092,14 @@
         ds.hoverOffset = 4;
 
         if (r.kind === 'polarArea') {
-            ds.backgroundColor = cols.map(function (c) { return alpha(c, 0.7); });
+            // The sectors overlap the rings: a little see-through, so the rings
+            // still read, and dimmed like a pie's when another one is pointed at.
+            ds.backgroundColor = function (ctx) {
+                var c = cols[ctx.dataIndex] || t.ref;
+
+                return alpha(c, st.active != null && st.active !== ctx.dataIndex ? 0.2 : 0.75);
+            };
+            ds.hoverOffset = 0;
         }
     }
 
@@ -1359,7 +1389,7 @@
     /* The tooltip ----------------------------------------------------------- */
 
     function keyEl(kind, color, ref) {
-        var k = el('span', 'g-chart-key' + (kind === 'bar' || PIE.indexOf(kind) > -1 ? ' g-chart-key-bar' : '') + (POINTS.indexOf(kind) > -1 ? ' g-chart-key-dot' : '') + (ref ? ' g-chart-key-ref' : ''));
+        var k = el('span', 'g-chart-key' + (kind === 'bar' || SLICES.indexOf(kind) > -1 ? ' g-chart-key-bar' : '') + (POINTS.indexOf(kind) > -1 ? ' g-chart-key-dot' : '') + (ref ? ' g-chart-key-ref' : ''));
 
         k.style.setProperty('--k', color);
 

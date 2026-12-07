@@ -40,6 +40,11 @@ it('leaves a title the resource built as HTML untouched', function (): void {
     expect(Highlight::value($title, 'roberts'))->toBe($title);
 });
 
+it('takes a missing or numeric value without failing', function (): void {
+    expect(Highlight::value(null, 'cossa')->toHtml())->toBe('')
+        ->and(Highlight::value(1234, '23')->toHtml())->toBe('1<mark class="g-hit">23</mark>4');
+});
+
 it('marks the title and the details of a result and keeps the rest', function (): void {
     $result = Highlight::result(new GlobalSearchResult(
         title: 'OR593716',

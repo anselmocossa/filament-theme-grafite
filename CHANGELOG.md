@@ -4,6 +4,18 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-07
+
+### Fixed
+
+- A polar area chart gets the full chart treatment, as a pie does: the parts listed beside it with their value
+  and share, the chart/table switch, the tooltip with the share and the keys. Before, `polarArea` was left out of
+  the chart types the theme styles in full, so it only took the colours. Its rings stay as faint guides, a few,
+  with the values small at their edge and no white box behind them.
+- The search results page no longer fails on a result with an empty or numeric detail. A resource whose
+  `getGlobalSearchResultDetails()` gave `null` (or a number) made the page answer 500 on Enter; an empty detail
+  is now left out and a number is shown as text.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

@@ -42,6 +42,7 @@ return [
     'type_bar' => 'Bar chart',
     'type_doughnut' => 'Doughnut chart',
     'type_pie' => 'Pie chart',
+    'type_polarArea' => 'Polar area chart',
     'type_scatter' => 'Scatter chart',
     'type_bubble' => 'Bubble chart',
     'type_chart' => 'Chart',

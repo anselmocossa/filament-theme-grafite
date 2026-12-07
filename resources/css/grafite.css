@@ -2680,9 +2680,10 @@ html.dark {
     text-align: end;
 }
 
-/* Doughnut and pie: the figure in the middle, the parts listed beside it. */
+/* Doughnut, pie and polar area: the figure in the middle, the parts listed beside it. */
 .g-chart-doughnut .g-chart-body,
-.g-chart-pie .g-chart-body {
+.g-chart-pie .g-chart-body,
+.g-chart-polarArea .g-chart-body {
     display: grid;
     align-items: center;
     gap: 20px;
@@ -2690,21 +2691,24 @@ html.dark {
 
 @container (min-width: 480px) {
     .g-chart-doughnut .g-chart-body,
-    .g-chart-pie .g-chart-body {
+    .g-chart-pie .g-chart-body,
+    .g-chart-polarArea .g-chart-body {
         grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
         gap: 28px;
     }
 }
 
 .g-chart-doughnut .g-chart-plot,
-.g-chart-pie .g-chart-plot {
+.g-chart-pie .g-chart-plot,
+.g-chart-polarArea .g-chart-plot {
     width: 100%;
     max-width: 220px;
     margin-inline: auto;
 }
 
 .g-chart-doughnut:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot,
-.g-chart-pie:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot {
+.g-chart-pie:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot,
+.g-chart-polarArea:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot {
     aspect-ratio: 1;
 }
 

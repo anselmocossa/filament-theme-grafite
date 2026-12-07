@@ -5,6 +5,7 @@ namespace Filament\Grafite\Search;
 use Filament\GlobalSearch\GlobalSearchResult;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
+use Stringable;
 
 /**
  * Marks the words of the search inside a result: <mark class="g-hit">. The text
@@ -43,11 +44,21 @@ class Highlight
 
     /**
      * A title the resource built as HTML is left as it is: marking inside
-     * someone else's markup could break it.
+     * someone else's markup could break it. A detail may come empty or as a
+     * number from the resource (getGlobalSearchResultDetails() is not typed):
+     * empty gives nothing, a number is marked as text.
      */
-    public static function value(string|Htmlable $value, string $query): Htmlable
+    public static function value(mixed $value, string $query): Htmlable
     {
-        return $value instanceof Htmlable ? $value : static::text($value, $query);
+        if ($value instanceof Htmlable) {
+            return $value;
+        }
+
+        if ($value === null || ! (is_scalar($value) || $value instanceof Stringable)) {
+            return new HtmlString('');
+        }
+
+        return static::text((string) $value, $query);
     }
 
     /**

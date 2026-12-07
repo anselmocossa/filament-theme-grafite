@@ -42,6 +42,7 @@ return [
     'type_bar' => 'Gráfico de barras',
     'type_doughnut' => 'Gráfico de anel',
     'type_pie' => 'Gráfico circular',
+    'type_polarArea' => 'Gráfico de área polar',
     'type_scatter' => 'Gráfico de dispersão',
     'type_bubble' => 'Gráfico de bolhas',
     'type_chart' => 'Gráfico',

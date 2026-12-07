@@ -77,6 +77,24 @@ it('hands the script its strings in the panel language', function (): void {
         ->and($strings)->toHaveKeys(['series', 'empty_title', 'insight_best', 'summary_range']);
 });
 
+it('names every chart type the script styles in full, the polar area included', function (): void {
+    chartsTranslator('pt');
+
+    $strings = GrafitePlugin::make()->chartSettings()['strings'];
+    $script = file_get_contents(dirname(__DIR__, 2).'/resources/js/grafite-charts.js');
+
+    preg_match("/var FULL = \[([^\]]*)\]/", $script, $full);
+    $types = array_map(fn (string $t): string => trim($t, " '"), explode(',', $full[1]));
+
+    expect($types)->toContain('polarArea');
+
+    foreach ($types as $type) {
+        expect($strings)->toHaveKey("type_{$type}");
+    }
+
+    expect($strings['type_polarArea'])->toBe('Gráfico de área polar');
+});
+
 it('keeps the same chart strings in every language', function (): void {
     $keys = fn (string $locale): array => array_keys(require chartsLangPath()."/{$locale}/charts.php");
 
