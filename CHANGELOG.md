@@ -4,6 +4,22 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-07
+
+### Changed
+
+- The chart of a stat keeps a ring on its last point at rest, as on a Launchpad KPI tile; over the chart it moves
+  to the point under the pointer and comes back on leaving. The line ends 20px before the right edge and keeps 6px
+  from the top and the bottom, so the ring shows whole and on the line: at the right end it sat in the card's
+  round corner and was cut.
+
+### Fixed
+
+- A stat chart whose values are all zero draws its line on the base, where the zeros of any other chart sit.
+  Chart.js centres a series with no variation, so a period with no sales showed the line halfway up with the fill
+  under it, as if there had been some. Only that case changes: a poll that brings real values draws them as
+  before. Both are part of `charts()`.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

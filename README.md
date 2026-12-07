@@ -210,10 +210,11 @@ Stat::make('Revenue', new HtmlString('86,420 <small>MT</small>'))
 
 - `<strong>` becomes a soft pill in the description colour; the rest of the description stays grey.
 - Without `chart()` the card is compact. With it, the line runs along the bottom edge in the chart colour
-  (grey when none is set) over a faint fill.
-- Over the line, as on a Launchpad KPI tile, the point under the pointer gets a guide and a ring, and the
-  description shows its value. Give the chart labelled keys (`['Jun' => 12, 'Jul' => 18]`) to read
-  `Jul: 18`; with a plain list it shows the value alone.
+  (grey when none is set) over a faint fill, and ends a little before the right edge with a ring on the last
+  point, as on a Launchpad KPI tile. Zeros sit on the base, a series all at zero included.
+- Over the line, the ring moves to the point under the pointer with a guide, and the description shows its
+  value. Give the chart labelled keys (`['Jun' => 12, 'Jul' => 18]`) to read `Jul: 18`; with a plain list it
+  shows the value alone.
 
 ## Themes
 

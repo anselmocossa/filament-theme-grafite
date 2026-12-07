@@ -1504,10 +1504,10 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
     color: color-mix(in srgb, var(--color-400, var(--g-muted)) 12%, transparent);
 }
 
-/* Over the chart of a stat, as on a Launchpad KPI tile: a guide down the
- * chart and a ring on the point under the pointer, in the chart's colour.
- * grafite-charts.js places them and writes the point's value in the
- * description. */
+/* On the chart of a stat, as on a Launchpad KPI tile: a ring on the last
+ * point and, over the chart, a guide down it with the ring on the point under
+ * the pointer, in the chart's colour. grafite-charts.js places them and
+ * writes the point's value in the description. */
 
 .fi-wi-stats-overview-stat-chart .g-stat-guide {
     position: absolute;

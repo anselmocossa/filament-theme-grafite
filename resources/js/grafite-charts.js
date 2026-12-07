@@ -2305,14 +2305,16 @@
 
         return parts.join(', ');
     }
-    /* Stats overview: the point under the pointer -------------------------------
-     * As on a Launchpad KPI tile: over the chart of a stat, a guide and a ring sit
-     * on the point under the pointer and the description shows that point's
-     * value ("label: value", or the value alone when the chart has no labels).
-     * Leaving the chart puts the description back. Filament draws these charts
-     * with its own Chart.js, so this listens on the document and asks the
-     * chart's Alpine component for the chart; what it adds lives inside the
-     * chart container, which Filament renders with wire:ignore.
+    /* Stats overview: the ring on the chart ------------------------------------
+     * As on a Launchpad KPI tile: at rest a ring sits on the last point of the
+     * chart of a stat. Over the chart, a guide and the ring move to the point
+     * under the pointer and the description shows that point's value
+     * ("label: value", or the value alone when the chart has no labels).
+     * Leaving the chart puts the ring back on the last point and the
+     * description back. Filament draws these charts with its own Chart.js, so
+     * this listens on the document and asks the chart's Alpine component for
+     * the chart; what it adds lives inside the chart container, which Filament
+     * renders with wire:ignore.
      */
 
     var statOn = null;
@@ -2336,8 +2338,6 @@
             return;
         }
 
-        box.querySelectorAll('.g-stat-guide, .g-stat-dot').forEach(function (n) { n.remove(); });
-
         var span = statText(box);
 
         // The description's own HTML (a <strong> pill, say), as Filament rendered it.
@@ -2345,6 +2345,58 @@
             span.innerHTML = span.dataset.gHtml;
             delete span.dataset.gHtml;
         }
+
+        statRest(box);
+    }
+
+    function statChart(box) {
+        var data = box && window.Alpine && window.Alpine.$data ? window.Alpine.$data(box) : null;
+
+        return data && typeof data.getChart === 'function' ? data.getChart() : null;
+    }
+
+    // The ring on point i, with the guide when the pointer is there. The chart
+    // runs to the card's edges and is clipped there: keep the whole ring in view
+    // on a point at the very end, top or bottom.
+    function statPlace(box, chart, i, withGuide) {
+        var point = chart.getDatasetMeta(0).data[i];
+        var canvas = chart.canvas.getBoundingClientRect();
+        var own = box.getBoundingClientRect();
+        var left = Math.min(Math.max(canvas.left - own.left + point.x, 5), box.clientWidth - 5);
+        var top = Math.min(Math.max(canvas.top - own.top + point.y, 5), box.clientHeight - 5);
+        var dot = box.querySelector('.g-stat-dot') || box.appendChild(el('span', 'g-stat-dot'));
+        var guide = box.querySelector('.g-stat-guide');
+
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.left = left + 'px';
+        dot.style.top = top + 'px';
+
+        if (withGuide) {
+            guide = guide || box.appendChild(el('span', 'g-stat-guide'));
+            guide.setAttribute('aria-hidden', 'true');
+            guide.style.left = left + 'px';
+        } else if (guide) {
+            guide.remove();
+        }
+    }
+
+    // At rest, as on the tile: the ring on the last point drawn, no guide.
+    function statRest(box) {
+        var chart = statChart(box);
+        var points = chart ? chart.getDatasetMeta(0).data : [];
+        var i = points.length - 1;
+
+        while (i >= 0 && (points[i].skip || !isFinite(points[i].x) || !isFinite(points[i].y))) {
+            i--;
+        }
+
+        if (i < 0) {
+            box.querySelectorAll('.g-stat-guide, .g-stat-dot').forEach(function (n) { n.remove(); });
+
+            return;
+        }
+
+        statPlace(box, chart, i, false);
     }
 
     function statText(box) {
@@ -2354,28 +2406,21 @@
     }
 
     function statShow(box, event) {
-        var data = window.Alpine && window.Alpine.$data ? window.Alpine.$data(box) : null;
-        var chart = data && typeof data.getChart === 'function' ? data.getChart() : null;
+        var chart = statChart(box);
         var points = chart ? chart.getDatasetMeta(0).data : null;
 
         if (!points || !points.length) {
             return;
         }
 
+        // The points are evenly spaced from the first to the last, which stops short of the right edge.
         var canvas = chart.canvas.getBoundingClientRect();
-        var share = Math.min(Math.max((event.clientX - canvas.left) / canvas.width, 0), 1);
+        var first = points[0].x;
+        var last = points[points.length - 1].x;
+        var share = last > first ? Math.min(Math.max((event.clientX - canvas.left - first) / (last - first), 0), 1) : 0;
         var i = Math.round(share * (points.length - 1));
-        var left = canvas.left - box.getBoundingClientRect().left + points[i].x;
-        // The chart clips at the card's edge: keep the whole ring in view on a point at the very top or bottom.
-        var top = Math.min(Math.max(canvas.top - box.getBoundingClientRect().top + points[i].y, 5), box.clientHeight - 5);
-        var guide = box.querySelector('.g-stat-guide') || box.appendChild(el('span', 'g-stat-guide'));
-        var dot = box.querySelector('.g-stat-dot') || box.appendChild(el('span', 'g-stat-dot'));
 
-        guide.setAttribute('aria-hidden', 'true');
-        dot.setAttribute('aria-hidden', 'true');
-        guide.style.left = left + 'px';
-        dot.style.left = left + 'px';
-        dot.style.top = top + 'px';
+        statPlace(box, chart, i, true);
 
         var span = statText(box);
 
@@ -2409,4 +2454,85 @@
             statOn = null;
         }
     });
+
+    /* Stats overview: a chart at zero lies on the bottom -----------------------
+     * Chart.js centres a series whose values are all the same: with every value
+     * at zero, the line sat halfway up with the fill under it, as if there had
+     * been sales. A series at zero is drawn on the bottom edge, where the zeros
+     * of any other chart sit. Filament creates these charts with its own
+     * Chart.js, so each one is caught when its canvas gets a size, and the rule
+     * stays on its scale: a poll that brings real values draws them as before.
+     * The same scale puts the ring back on the last point after every update
+     * and resize, unless the pointer is on the chart.
+     *
+     * The chart runs to the card's edges and its corners are round: a ring on
+     * the last point, at the right end, sat in the corner and was cut. As on
+     * the tile, the line ends a little before the right edge with the ring on
+     * its end, and it keeps 6px from the top and the bottom, so a ring on the
+     * highest point or on a zero shows whole and on the line.
+     */
+
+    var STAT_PAD = { top: 6, right: 20, bottom: 6 };
+
+    function statFloor(scale) {
+        var set = scale.chart.data.datasets[0];
+        var values = set ? clean((set.data || []).map(toNum)) : [];
+
+        if (values.length && isZero(values)) {
+            scale.min = 0;
+            scale.max = 1;
+        }
+    }
+
+    // The points move only after the scales: place the ring on the next frame, once per update.
+    function statAfter(scale) {
+        var box = scale.chart.canvas ? scale.chart.canvas.closest('.fi-wi-stats-overview-stat-chart') : null;
+
+        if (!box || box.gRestQueued) {
+            return;
+        }
+
+        box.gRestQueued = true;
+        window.requestAnimationFrame(function () {
+            box.gRestQueued = false;
+
+            if (box !== statOn && document.contains(box)) {
+                statRest(box);
+            }
+        });
+    }
+
+    function statFix(box) {
+        var chart = statChart(box);
+        var options = chart ? chart.config.options : null;
+        var scales = options ? options.scales : null;
+
+        if (!scales || !scales.y || chart.$gFloor) {
+            return;
+        }
+
+        chart.$gFloor = true;
+        options.layout = Object.assign({}, options.layout, { padding: STAT_PAD });
+        scales.y.afterDataLimits = statFloor;
+        scales.y.afterUpdate = statAfter;
+        chart.update('none');
+    }
+
+    function statScan() {
+        document.querySelectorAll('.fi-wi-stats-overview-stat-chart').forEach(statFix);
+    }
+
+    new MutationObserver(function (records) {
+        records.forEach(function (r) {
+            if (r.target.tagName === 'CANVAS') {
+                statFix(r.target.closest('.fi-wi-stats-overview-stat-chart'));
+            }
+        });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['height'], subtree: true });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', statScan);
+    } else {
+        statScan();
+    }
 })();
