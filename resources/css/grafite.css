@@ -1504,6 +1504,36 @@ html.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart .fi-wi-sta
     color: color-mix(in srgb, var(--color-400, var(--g-muted)) 12%, transparent);
 }
 
+/* Over the chart of a stat, as on a Launchpad KPI tile: a guide down the
+ * chart and a ring on the point under the pointer, in the chart's colour.
+ * grafite-charts.js places them and writes the point's value in the
+ * description. */
+
+.fi-wi-stats-overview-stat-chart .g-stat-guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    margin-left: -0.5px;
+    pointer-events: none;
+    background: var(--g-chart-grid);
+}
+
+.fi-wi-stats-overview-stat-chart .g-stat-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--color-600, var(--g-muted));
+    box-shadow: 0 0 0 2px var(--g-card);
+}
+
+html.dark .fi-wi-stats-overview-stat-chart .g-stat-dot {
+    background: var(--color-400, var(--g-muted));
+}
+
 /* Launchpad (anselmocossa/filament-launchpad) --------------------------------
  * The tiles read --lp-* variables. :root:root outranks the plugin's own
  * :root and html.dark blocks, and the --g-* values already switch with the mode.

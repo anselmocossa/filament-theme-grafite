@@ -495,6 +495,15 @@
                 o.skip();
             }
         });
+        // A stats overview polls every 5s and the morph puts the description back:
+        // with the pointer still on the chart, show the point's value again.
+        window.Livewire.hook('morphed', function () {
+            if (statOn && document.contains(statOn)) {
+                window.requestAnimationFrame(function () { statShow(statOn, { clientX: statX }); });
+            } else {
+                statOn = null;
+            }
+        });
     }
 
     document.addEventListener('livewire:init', hookLivewire);
@@ -2296,4 +2305,108 @@
 
         return parts.join(', ');
     }
+    /* Stats overview: the point under the pointer -------------------------------
+     * As on a Launchpad KPI tile: over the chart of a stat, a guide and a ring sit
+     * on the point under the pointer and the description shows that point's
+     * value ("label: value", or the value alone when the chart has no labels).
+     * Leaving the chart puts the description back. Filament draws these charts
+     * with its own Chart.js, so this listens on the document and asks the
+     * chart's Alpine component for the chart; what it adds lives inside the
+     * chart container, which Filament renders with wire:ignore.
+     */
+
+    var statOn = null;
+    var statX = 0;
+
+    function statCaption(labels, values, i) {
+        var value = Number(values[i]);
+        var big = Math.abs(value) >= 10000;
+        var text = new Intl.NumberFormat(document.documentElement.lang || undefined, {
+            notation: big ? 'compact' : 'standard',
+            maximumFractionDigits: big || !Number.isInteger(value) ? 1 : 0
+        }).format(value);
+        // Filament takes the labels from the keys of ->chart([...]): 0, 1, 2... say nothing.
+        var plain = labels.every(function (l, n) { return String(l) === String(n); });
+
+        return plain ? text : labels[i] + ': ' + text;
+    }
+
+    function statClear(box) {
+        if (!box) {
+            return;
+        }
+
+        box.querySelectorAll('.g-stat-guide, .g-stat-dot').forEach(function (n) { n.remove(); });
+
+        var span = statText(box);
+
+        // The description's own HTML (a <strong> pill, say), as Filament rendered it.
+        if (span && span.dataset.gHtml !== undefined) {
+            span.innerHTML = span.dataset.gHtml;
+            delete span.dataset.gHtml;
+        }
+    }
+
+    function statText(box) {
+        var stat = box.closest('.fi-wi-stats-overview-stat');
+
+        return stat ? stat.querySelector('.fi-wi-stats-overview-stat-description > span') : null;
+    }
+
+    function statShow(box, event) {
+        var data = window.Alpine && window.Alpine.$data ? window.Alpine.$data(box) : null;
+        var chart = data && typeof data.getChart === 'function' ? data.getChart() : null;
+        var points = chart ? chart.getDatasetMeta(0).data : null;
+
+        if (!points || !points.length) {
+            return;
+        }
+
+        var canvas = chart.canvas.getBoundingClientRect();
+        var share = Math.min(Math.max((event.clientX - canvas.left) / canvas.width, 0), 1);
+        var i = Math.round(share * (points.length - 1));
+        var left = canvas.left - box.getBoundingClientRect().left + points[i].x;
+        // The chart clips at the card's edge: keep the whole ring in view on a point at the very top or bottom.
+        var top = Math.min(Math.max(canvas.top - box.getBoundingClientRect().top + points[i].y, 5), box.clientHeight - 5);
+        var guide = box.querySelector('.g-stat-guide') || box.appendChild(el('span', 'g-stat-guide'));
+        var dot = box.querySelector('.g-stat-dot') || box.appendChild(el('span', 'g-stat-dot'));
+
+        guide.setAttribute('aria-hidden', 'true');
+        dot.setAttribute('aria-hidden', 'true');
+        guide.style.left = left + 'px';
+        dot.style.left = left + 'px';
+        dot.style.top = top + 'px';
+
+        var span = statText(box);
+
+        if (span) {
+            if (span.dataset.gHtml === undefined) {
+                span.dataset.gHtml = span.innerHTML;
+                span.setAttribute('aria-live', 'polite');
+            }
+
+            span.textContent = statCaption(chart.data.labels || [], chart.data.datasets[0].data || [], i);
+        }
+    }
+
+    document.addEventListener('pointermove', function (event) {
+        var box = event.target && event.target.closest ? event.target.closest('.fi-wi-stats-overview-stat-chart') : null;
+
+        if (box !== statOn) {
+            statClear(statOn);
+            statOn = box;
+        }
+
+        if (box) {
+            statX = event.clientX;
+            statShow(box, event);
+        }
+    });
+
+    document.addEventListener('pointerout', function (event) {
+        if (statOn && !event.relatedTarget) {
+            statClear(statOn);
+            statOn = null;
+        }
+    });
 })();

@@ -4,6 +4,17 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- Over the chart of a stat, the point under the pointer shows its value, as on a Launchpad KPI tile: a guide down
+  the chart and a ring on the point, in the chart colour, and the description reads that point's value
+  (`label: value` when the chart was given labelled keys, the value alone for 0, 1, 2...). Leaving the chart puts
+  the description back, with its own HTML. A stats overview polls every 5 seconds; with the pointer still on the
+  chart, the value comes back after each refresh. Part of `charts()`: `charts(false)` leaves Filament's stats as
+  they were.
+
 ## [1.2.8] - 2026-12-07
 
 ### Changed
