@@ -1146,75 +1146,13 @@ html.dark .fi-global-search-results-ctn {
     text-underline-offset: 4px;
 }
 
-/* Pagination: counts on the left; per page and loose page buttons on the
- * right, the current page lifted like a field. */
-
-.fi-ta-ctn .fi-pagination {
-    grid-template-columns: 1fr auto auto;
-    column-gap: 16px;
-    font-size: 13.5px;
-}
+/* Pagination: Filament's own, as in its docs. Counts on the left, per page in
+ * the middle, the page buttons joined in one bordered group on the right. The
+ * theme only sets the type of the counts. */
 
 .fi-pagination .fi-pagination-overview {
     font-size: 13.5px;
     font-weight: 400;
-    color: var(--g-muted);
-}
-
-.fi-pagination .fi-pagination-items {
-    gap: 4px;
-    background-color: transparent;
-    border-radius: 0;
-    box-shadow: none;
-}
-
-.fi-pagination .fi-pagination-item {
-    border-inline: 0;
-}
-
-.fi-pagination .fi-pagination-item .fi-pagination-item-btn {
-    min-width: 32px;
-    height: 32px;
-    padding: 0 10px;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--g-r);
-}
-
-.fi-pagination .fi-pagination-item-btn .fi-pagination-item-label {
-    padding: 0;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--g-text2);
-}
-
-.fi-pagination .fi-pagination-item-btn:enabled:hover {
-    background-color: var(--g-hover);
-}
-
-.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-btn {
-    background-color: var(--g-field);
-    box-shadow: 0 0 0 1px var(--g-field-bd), var(--g-sh-xs);
-}
-
-.fi-pagination .fi-pagination-item.fi-active .fi-pagination-item-label {
-    color: var(--g-text);
-}
-
-.fi-pagination .fi-pagination-item.fi-disabled .fi-pagination-item-label {
-    color: var(--g-faint);
-}
-
-.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp {
-    min-height: 32px;
-}
-
-.fi-pagination .fi-pagination-records-per-page-select :is(select, .fi-input-wrp-label) {
-    padding-block: 4px;
-    font-size: 13.5px;
-}
-
-.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp-label {
     color: var(--g-muted);
 }
 

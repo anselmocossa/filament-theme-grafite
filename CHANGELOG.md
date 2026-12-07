@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [1.2.8] - 2026-12-07
 
+### Changed
+
+- Table pagination is Filament's own again, as in its docs: per page in the middle and the page buttons joined in
+  one bordered group. The theme had loose page buttons with per page pushed beside them, which read as a different
+  control from every other Filament table.
+
 ### Fixed
 
 - Charts side by side in a schema share their height too, as on a dashboard. On a page that places its widgets
