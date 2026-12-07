@@ -141,7 +141,8 @@ class GrafitePlugin implements Plugin
 
     /**
      * Grafite opens the global search with Cmd+K / Ctrl+K and shows the key in
-     * the field, unless the panel set its own key bindings. Pass false to skip.
+     * the field. Bindings the panel set itself are kept; if they include Cmd+K or
+     * Ctrl+K, the key still shows. Pass false to skip.
      */
     public function searchShortcut(bool $condition = true): static
     {
@@ -597,15 +598,47 @@ class GrafitePlugin implements Plugin
             }
         }
 
-        if ($this->hasSearchShortcut && blank($panel->getGlobalSearchKeyBindings())) {
-            $panel
-                ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
-                ->globalSearchFieldSuffix(fn (): ?string => match (Platform::detect()) {
-                    Platform::Mac => '⌘K',
-                    Platform::Windows, Platform::Linux => 'Ctrl K',
-                    default => null,
-                });
+        if ($this->hasSearchShortcut) {
+            if (blank($panel->getGlobalSearchKeyBindings())) {
+                $panel->globalSearchKeyBindings(['command+k', 'ctrl+k']);
+            }
+
+            // The key shows in the field also when the panel set Cmd+K / Ctrl+K
+            // itself: before, a panel with its own bindings lost the label, and a
+            // shortcut nobody sees is one nobody uses. A suffix of the panel's own
+            // stays, and so do bindings on other keys (no label for those).
+            $bindings = $panel->getGlobalSearchKeyBindings();
+
+            if (blank($panel->getGlobalSearchFieldSuffix()) && $this->bindsSearchShortcut($bindings)) {
+                $panel->globalSearchFieldSuffix(fn (): ?string => $this->searchShortcutLabel($bindings, Platform::detect()));
+            }
         }
+    }
+
+    /**
+     * The label of the search key on this platform, or null when the bindings do
+     * not open the search with K there: ⌘K on a Mac, Ctrl K on Windows and Linux.
+     *
+     * @param  array<int, string>  $bindings
+     */
+    public function searchShortcutLabel(array $bindings, Platform $platform): ?string
+    {
+        $bindings = array_map(fn (string $binding): string => strtolower(str_replace(' ', '', $binding)), $bindings);
+
+        return match ($platform) {
+            Platform::Mac => array_intersect(['command+k', 'meta+k', 'mod+k'], $bindings) !== [] ? '⌘K' : null,
+            Platform::Windows, Platform::Linux => array_intersect(['ctrl+k', 'mod+k'], $bindings) !== [] ? 'Ctrl K' : null,
+            default => null,
+        };
+    }
+
+    /**
+     * @param  array<int, string>  $bindings
+     */
+    protected function bindsSearchShortcut(array $bindings): bool
+    {
+        return $this->searchShortcutLabel($bindings, Platform::Mac) !== null
+            || $this->searchShortcutLabel($bindings, Platform::Windows) !== null;
     }
 
     /**
@@ -774,8 +807,9 @@ class GrafitePlugin implements Plugin
         }
 
         $url = Theme::url($background['path']);
+        $darkUrl = $background['dark'] !== null ? Theme::url($background['dark']['path']) : null;
 
-        return $url === null ? '' : ThemeCss::background($theme->values(), $background, $url, $signIn);
+        return $url === null ? '' : ThemeCss::background($theme->values(), $background, $url, $signIn, $darkUrl);
     }
 
     public function isSignInPage(Panel $panel): bool

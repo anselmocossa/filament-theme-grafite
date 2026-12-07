@@ -257,6 +257,8 @@ and `grafite_user_themes`, and the two built-in themes, Grafite and Clássico.
   "Generate" picks dark colours from the light ones. A background image (JPG, PNG or WebP up to 2 MB) goes
   behind the page with a veil of the page colour per mode, on the home page only or on every page, and on the
   sign-in screen if asked; the panel keeps a lighter copy and drops what the camera wrote into the file.
+  Dark mode can have an image of its own (a dark version of a light pattern); without one it shows the same
+  image under its veil.
   Two logos, for light and dark bars, replace the panel's: the bar shows the one that reads on it.
 - **Checks** measure every colour as you type (WCAG, 4.5:1 for text): the letters on the primary buttons,
   links on the page and on cards, the bar's letters, the letters of the active item (and a warning when it

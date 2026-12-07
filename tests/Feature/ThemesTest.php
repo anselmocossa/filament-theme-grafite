@@ -13,6 +13,7 @@ use Filament\Grafite\Themes\ThemeResolver;
 use Filament\Grafite\Themes\ThemeValues;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentIcon;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -462,4 +463,62 @@ it('copies the corners of the theme it starts from', function (): void {
 it('does not count Clássico as the theme of a panel with none of its own', function (): void {
     expect(ThemeLibrary::panelsUsing(Theme::classic()))->toBe([])
         ->and(ThemeLibrary::panelsUsing(Theme::builtIn()))->toHaveKey('admin');
+});
+
+it('gives dark mode a background image of its own, kept on the next save and dropped when asked', function (): void {
+    signIn();
+    $theme = newTheme();
+    $page = Livewire::test(EditTheme::class, ['record' => $theme->getKey()]);
+    $veil = ['light' => 0.85, 'dark' => 0.7];
+
+    $page->set('backgroundDarkUpload', UploadedFile::fake()->image('escuro.jpg', 300, 200))
+        ->call('publish', navyState(['background' => ['source' => 'sample', 'where' => 'all', 'veil' => $veil, 'dark' => ['source' => 'upload']]]));
+
+    $background = $theme->refresh()->backgroundImage();
+    $dark = $background['dark'];
+
+    expect($dark)->not->toBeNull()
+        ->and($dark['name'])->toBe('escuro.jpg')
+        ->and($dark['path'])->not->toBe($background['path'])
+        ->and(str_starts_with($dark['path'], 'grafite/themes/'.$theme->getKey().'/'))->toBeTrue()
+        ->and(Storage::disk('public')->exists($dark['path']))->toBeTrue()
+        ->and($theme->files())->toContain($dark['path']);
+
+    // Saved again as the editor sends it: the stored image stays.
+    $page->call('publish', navyState(['background' => ['source' => 'stored', 'path' => $background['path'], 'where' => 'all', 'veil' => $veil, 'dark' => ['source' => 'stored', 'path' => $dark['path']]]]));
+    expect($theme->refresh()->backgroundImage()['dark']['path'])->toBe($dark['path']);
+
+    // "Use the light one": dark mode goes back to the shared image, and the file goes.
+    $page->call('publish', navyState(['background' => ['source' => 'stored', 'path' => $background['path'], 'where' => 'all', 'veil' => $veil, 'dark' => null]]));
+    expect($theme->refresh()->backgroundImage()['dark'])->toBeNull()
+        ->and($theme->backgroundImage()['path'])->toBe($background['path'])
+        ->and(Storage::disk('public')->exists($dark['path']))->toBeFalse();
+});
+
+it('only takes a stored dark image by a path the theme owns', function (): void {
+    signIn();
+    $theme = newTheme();
+    Storage::disk('public')->put('elsewhere/secret.jpg', 'x');
+
+    Livewire::test(EditTheme::class, ['record' => $theme->getKey()])
+        ->call('saveDraft', navyState(['background' => ['source' => 'sample', 'veil' => ['light' => 0.6, 'dark' => 0.7], 'dark' => ['source' => 'stored', 'path' => 'elsewhere/secret.jpg']]]));
+
+    expect($theme->refresh()->editable()['background']['dark'])->toBeNull();
+});
+
+it('copies dark mode\'s own image with the theme', function (): void {
+    signIn();
+    $theme = newTheme();
+
+    Livewire::test(EditTheme::class, ['record' => $theme->getKey()])
+        ->set('backgroundDarkUpload', UploadedFile::fake()->image('escuro.jpg', 300, 200))
+        ->call('publish', navyState(['background' => ['source' => 'sample', 'veil' => ['light' => 0.6, 'dark' => 0.7], 'dark' => ['source' => 'upload']]]));
+
+    $copy = ThemeLibrary::create($theme->refresh(), 'Marinho (cópia)');
+    $dark = $copy->backgroundImage()['dark'];
+
+    expect($dark)->not->toBeNull()
+        ->and($dark['path'])->not->toBe($theme->backgroundImage()['dark']['path'])
+        ->and(str_starts_with($dark['path'], 'grafite/themes/'.$copy->getKey().'/'))->toBeTrue()
+        ->and(Storage::disk('public')->exists($dark['path']))->toBeTrue();
 });

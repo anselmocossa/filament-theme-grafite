@@ -4,6 +4,26 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-07
+
+### Added
+
+- Dark mode can have a background image of its own. In the editor, the Dark tab of the background image has
+  "Image in dark mode": the same as light mode (as before) or one chosen for dark. A light pattern under the dark
+  veil came out grey, with its lines too strong. The check over the image measures each mode on the image it
+  shows, a copy of the theme copies both images, and publishing removes the dark one once it is no longer used.
+
+### Fixed
+
+- The search field shows ⌘K (Ctrl K on Windows and Linux) also when the panel set the Cmd+K / Ctrl+K bindings
+  itself. Before, a panel with bindings of its own lost the label: the shortcut worked, but nobody saw it. A
+  suffix of the panel's own, or bindings on other keys, stay as they are.
+- On a coloured bar, the search field has no square corners outside its rounded border. The field colour also
+  painted the `.fi-global-search-field` around the rounded wrapper, a box with square corners, so its white (or
+  the light tint of a dark bar) showed in the four corners. Only the rounded wrapper takes it now.
+- The theme editor's breadcrumb separator is again the same markup as Filament's. Filament 5.12 draws it with
+  `aria-hidden` and its classes before the icon's; the editor kept the old form.
+
 ## [1.3.2] - 2026-12-07
 
 ### Fixed

@@ -206,6 +206,13 @@ return [
             'removed' => 'Image removed. The page goes back to its background colour.',
             'uploading' => 'Uploading the image...',
             'upload_failed' => 'The image did not upload. Please try again.',
+            'dark_title' => 'Image in dark mode',
+            'dark_same' => 'The same as light mode',
+            'dark_same_hint' => 'A light image under the dark veil turns grey. Choose a dark version of it for dark mode.',
+            'dark_own_hint' => 'Dark mode shows this image. Light mode keeps the other one.',
+            'dark_choose' => 'Choose for dark',
+            'dark_remove' => 'Use the light one',
+            'dark_removed' => 'Dark mode goes back to the light mode image.',
         ],
         'logos' => [
             'title' => 'Logo',

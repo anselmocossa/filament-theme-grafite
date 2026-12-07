@@ -38,6 +38,12 @@ class ThemeLibrary
 
         if ($background !== null && $background['path'] !== null) {
             $background['path'] = static::copyFile($background['path'], $theme, 'background');
+
+            if ($background['dark'] !== null) {
+                $darkPath = static::copyFile($background['dark']['path'], $theme, 'background-dark');
+                $background['dark'] = $darkPath === null ? null : ['path' => $darkPath] + $background['dark'];
+            }
+
             $theme->background = $background['path'] === null ? null : $background;
         }
 
@@ -148,7 +154,7 @@ class ThemeLibrary
     public static function thumbStyle(Theme $theme, string $mode = 'light'): string
     {
         $background = $theme->backgroundImage();
-        $url = $background !== null ? Theme::url($background['path']) : null;
+        $url = $background !== null ? Theme::url(ThemeValues::backgroundFor($background, $mode)['path']) : null;
 
         return ThemeCss::style(ThemeCss::preview(
             $theme->values()[$mode],

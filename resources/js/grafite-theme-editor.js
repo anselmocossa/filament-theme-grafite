@@ -171,7 +171,7 @@ function editor(root, wire, C) {
         mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
         invalid: {},
         busy: false,
-        uploading: { background: false, light: false, dark: false },
+        uploading: { background: false, bgdark: false, light: false, dark: false },
         leaving: false,
     };
 
@@ -234,7 +234,7 @@ function editor(root, wire, C) {
 
         if (img) {
             const veil = 'rgba(' + hex2rgb(v.page).join(',') + ',' + img.veil[mode] + ')';
-            o['panel-bg'] = 'linear-gradient(' + veil + ',' + veil + '),url(' + cssUrl(img.url) + ') center / cover no-repeat';
+            o['panel-bg'] = 'linear-gradient(' + veil + ',' + veil + '),url(' + cssUrl(bgImage(mode).url) + ') center / cover no-repeat';
         } else {
             o['panel-bg'] = v.page;
         }
@@ -487,6 +487,7 @@ function editor(root, wire, C) {
             + '<div class="field" id="ge-f-veil"><div class="fl-row"><label for="ge-veil">' + esc(tr(B.veil, { mode: T.mode_names[S.mode] })) + '</label><span class="cchip" id="ge-chip-veil"></span></div>'
             + '<div class="rng"><input type="range" id="ge-veil" data-veil="1" min="0" max="90" step="5" value="' + pct + '"><output id="ge-veil-out" for="ge-veil">' + pct + '%</output></div>'
             + '<small class="hint" id="ge-hint-veil" data-hint="' + esc(B.veil_hint) + '">' + esc(B.veil_hint) + '</small></div>'
+            + (S.mode === 'dark' ? darkBgHTML(b) : '')
             + '<div class="field"><span class="flabel" id="ge-lbl-where">' + esc(B.where) + '</span><div class="tg" role="group" aria-labelledby="ge-lbl-where">'
             + '<button type="button" id="ge-where-home" data-act="bg-where" data-where="home" aria-pressed="' + (where === 'home') + '"><i></i>' + esc(tr(B.home, { home: C.homeName })) + '</button>'
             + '<button type="button" id="ge-where-all" data-act="bg-where" data-where="all" aria-pressed="' + (where === 'all') + '"><i></i>' + esc(B.all) + '</button></div>'
@@ -495,12 +496,41 @@ function editor(root, wire, C) {
             + '<button type="button" class="switch" role="switch" data-act="bg-login" aria-labelledby="ge-lbl-login" aria-checked="' + !!b.login + '"></button></div>';
     }
 
+    /* The image a mode shows: dark mode's own, when it has one, otherwise the shared one. */
+    function bgImage(mode) {
+        const b = S.edit.background;
+
+        if (!b) {
+            return null;
+        }
+
+        return mode === 'dark' && b.dark && b.dark.url ? b.dark : b;
+    }
+
     /*
-     * The image shrunk to 48px wide, so the checks can measure the text over
-     * image + veil. A stored image brings its sample from the server; a new
-     * one is drawn on a canvas here.
+     * Dark mode can have an image of its own: a light pattern under the dark
+     * veil shows through as grey, with its lines too strong.
      */
-    let BG = { url: null, px: null };
+    function darkBgHTML(b) {
+        const B = T.background;
+        const d = b.dark && b.dark.url ? b.dark : null;
+        const fileIn = '<input class="vh" type="file" accept="image/jpeg,image/png,image/webp" data-bg="dark">';
+        const name = d ? (S.uploading.bgdark ? B.uploading : d.name) : B.dark_same;
+
+        return '<div class="field" id="ge-f-bgdark"><span class="flabel">' + esc(B.dark_title) + '</span>'
+            + '<div class="ltile"><div class="bgprev" style="background-image:url(' + esc(cssUrl((d || b).url)) + ')"></div>'
+            + '<div class="lmeta"><div><b>' + esc(name) + '</b><small>' + esc(B.types) + '</small></div><div class="lact">'
+            + (d ? '<button type="button" class="lbtn m" data-act="bg-dark-remove">' + esc(B.dark_remove) + '</button>' : '')
+            + '<label class="lbtn upl">' + esc(d ? B.replace : B.dark_choose) + fileIn + '</label></div></div></div>'
+            + '<small class="hint">' + esc(d ? B.dark_own_hint : B.dark_same_hint) + '</small></div>';
+    }
+
+    /*
+     * Each image shrunk to 48px wide, so the checks can measure the text over
+     * image + veil, by URL. A stored image brings its sample from the server;
+     * a new one is drawn on a canvas here.
+     */
+    let BG = {};
 
     function pixelsOfSample(hex) {
         const px = [];
@@ -515,18 +545,25 @@ function editor(root, wire, C) {
     function analyseBg() {
         const b = S.edit.background;
 
-        if (!b || BG.url === b.url) {
+        if (b) {
+            [b, b.dark].forEach((img) => img && img.url && analyseImage(img));
+        }
+    }
+
+    function analyseImage(b) {
+        if (BG[b.url] !== undefined) {
             return;
         }
 
         if (typeof b.sample === 'string' && b.sample.length >= 6) {
-            BG = { url: b.url, px: pixelsOfSample(b.sample) };
+            BG[b.url] = pixelsOfSample(b.sample);
             updateChecks();
 
             return;
         }
 
         const url = b.url;
+        BG[url] = null;
         const im = new Image();
 
         im.onload = () => {
@@ -545,10 +582,10 @@ function editor(root, wire, C) {
                     px.push([d[i], d[i + 1], d[i + 2]]);
                 }
 
-                BG = { url, px };
+                BG[url] = px;
             } catch (e) {
                 // An image from another site cannot be read: the server checks it when publishing.
-                BG = { url, px: null };
+                BG[url] = null;
             }
 
             updateChecks();
@@ -558,16 +595,17 @@ function editor(root, wire, C) {
     }
 
     /* The contrast the darkest-reading 10% of the image gives the text, once the veil is on top. */
-    function overImage(text, page, a) {
-        const b = S.edit.background;
+    function overImage(text, page, a, mode) {
+        const img = bgImage(mode);
+        const px = img ? BG[img.url] : null;
 
-        if (!b || !BG.px || BG.url !== b.url || !BG.px.length) {
+        if (!px || !px.length) {
             return null;
         }
 
         const P = hex2rgb(page);
         const lt = lum(text);
-        const rs = BG.px.map((p) => ratioOfLum(lumRgb([p[0] * (1 - a) + P[0] * a, p[1] * (1 - a) + P[1] * a, p[2] * (1 - a) + P[2] * a]), lt)).sort((x, y) => x - y);
+        const rs = px.map((p) => ratioOfLum(lumRgb([p[0] * (1 - a) + P[0] * a, p[1] * (1 - a) + P[1] * a, p[2] * (1 - a) + P[2] * a]), lt)).sort((x, y) => x - y);
 
         return rs[Math.floor(rs.length * 0.1)];
     }
@@ -677,7 +715,7 @@ function editor(root, wire, C) {
             out.page = { s: 'ok', chip: K.page_chip + ' · ' + fmt(tr1) };
         }
 
-        const ir = S.edit.background ? overImage(text, v.page, S.edit.background.veil[mode]) : null;
+        const ir = S.edit.background ? overImage(text, v.page, S.edit.background.veil[mode], mode) : null;
         out.veil = ir === null
             ? { s: 'none' }
             : ir < MIN
@@ -742,7 +780,7 @@ function editor(root, wire, C) {
     }
 
     function updateButtons() {
-        const waiting = S.busy || S.uploading.background || S.uploading.light || S.uploading.dark;
+        const waiting = S.busy || S.uploading.background || S.uploading.bgdark || S.uploading.light || S.uploading.dark;
         const pub = $('publish');
         const draft = $('draft');
 
@@ -854,13 +892,16 @@ function editor(root, wire, C) {
             light: e.light,
             dark: e.dark,
             panels: e.panels || [],
-            background: b ? { source: b.source || 'stored', path: b.path || null, where: b.where, login: !!b.login, veil: b.veil } : null,
+            background: b ? {
+                source: b.source || 'stored', path: b.path || null, where: b.where, login: !!b.login, veil: b.veil,
+                dark: b.dark ? { source: b.dark.source || 'stored', path: b.dark.path || null } : null,
+            } : null,
             logos: { light: logo(e.logos.light), dark: logo(e.logos.dark) },
         };
     }
 
     function save(publish) {
-        if (S.busy || S.uploading.background || S.uploading.light || S.uploading.dark) {
+        if (S.busy || S.uploading.background || S.uploading.bgdark || S.uploading.light || S.uploading.dark) {
             return;
         }
 
@@ -885,7 +926,7 @@ function editor(root, wire, C) {
                 S.invalid = {};
                 S.dirty = false;
                 S.mode = mode;
-                BG = { url: null, px: null };
+                BG = {};
                 render();
             }
 
@@ -902,7 +943,7 @@ function editor(root, wire, C) {
 
         wire.upload(field, file, () => {
             S.uploading[kind] = false;
-            kind === 'background' ? renderBg() : renderLogos();
+            kind === 'background' || kind === 'bgdark' ? renderBg() : renderLogos();
             updateButtons();
         }, () => {
             S.uploading[kind] = false;
@@ -980,7 +1021,7 @@ function editor(root, wire, C) {
                 notify(T.colours.derived);
                 break;
             case 'bg-sample':
-                e.background = { source: 'sample', url: C.sampleUrl, name: T.background.sample_name, where: 'home', login: true, veil: { light: 0.6, dark: 0.7 }, sample: null };
+                e.background = { source: 'sample', url: C.sampleUrl, name: T.background.sample_name, where: 'home', login: true, veil: { light: 0.6, dark: 0.7 }, sample: null, dark: null };
                 bgChanged();
                 $('veil').focus();
                 break;
@@ -989,6 +1030,11 @@ function editor(root, wire, C) {
                 bgChanged();
                 $('sample').focus();
                 notify(T.background.removed);
+                break;
+            case 'bg-dark-remove':
+                e.background.dark = null;
+                bgChanged();
+                notify(T.background.dark_removed);
                 break;
             case 'bg-where':
                 e.background.where = a.getAttribute('data-where');
@@ -1115,6 +1161,19 @@ function editor(root, wire, C) {
                 return;
             }
 
+            // The image of dark mode only: the light one and its settings stay.
+            if (el.getAttribute('data-bg') === 'dark' && S.edit.background) {
+                const prevDark = S.edit.background.dark || null;
+                S.edit.background.dark = { source: 'upload', url: URL.createObjectURL(file), name: file.name, sample: null };
+                bgChanged();
+                upload('backgroundDarkUpload', file, 'bgdark', () => {
+                    S.edit.background.dark = prevDark;
+                    bgChanged();
+                });
+
+                return;
+            }
+
             const prev = S.edit.background;
             S.edit.background = {
                 source: 'upload',
@@ -1124,6 +1183,8 @@ function editor(root, wire, C) {
                 login: prev ? prev.login : true,
                 veil: prev ? clone(prev.veil) : { light: 0.6, dark: 0.7 },
                 sample: null,
+                // Replacing the light image keeps dark mode's own.
+                dark: prev ? prev.dark || null : null,
             };
             bgChanged();
             upload('backgroundUpload', file, 'background', () => {

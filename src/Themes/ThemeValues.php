@@ -85,8 +85,12 @@ class ThemeValues
     /**
      * Keeps a background image's settings within range.
      *
+     * `dark` is an image of its own for dark mode, or null to use the same one in
+     * both modes. A light image under a dark veil shows through as grey, with its
+     * lines too strong: the dark mode of a light pattern wants a dark version.
+     *
      * @param  array<string, mixed>|null  $background
-     * @return array{path: ?string, name: string, where: string, login: bool, veil: array{light: float, dark: float}, sample: ?string}|null
+     * @return array{path: ?string, name: string, where: string, login: bool, veil: array{light: float, dark: float}, sample: ?string, dark: ?array{path: string, name: string, sample: ?string}}|null
      */
     public static function cleanBackground(?array $background): ?array
     {
@@ -95,6 +99,7 @@ class ThemeValues
         }
 
         $veil = is_array($background['veil'] ?? null) ? $background['veil'] : [];
+        $dark = is_array($background['dark'] ?? null) && filled($background['dark']['path'] ?? null) ? $background['dark'] : null;
 
         return [
             'path' => (string) $background['path'],
@@ -105,8 +110,37 @@ class ThemeValues
                 'light' => static::veil($veil['light'] ?? 0.6),
                 'dark' => static::veil($veil['dark'] ?? 0.7),
             ],
-            'sample' => is_string($background['sample'] ?? null) && preg_match('/^[0-9a-f]+$/', $background['sample']) ? $background['sample'] : null,
+            'sample' => static::sample($background['sample'] ?? null),
+            'dark' => $dark === null ? null : [
+                'path' => (string) $dark['path'],
+                'name' => (string) ($dark['name'] ?? basename((string) $dark['path'])),
+                'sample' => static::sample($dark['sample'] ?? null),
+            ],
         ];
+    }
+
+    /**
+     * The image of a background in one mode: its own for dark mode when it has
+     * one, otherwise the shared one.
+     *
+     * @param  array<string, mixed>  $background  as cleanBackground() returns it
+     * @return array{path: string, name: string, sample: ?string}
+     */
+    public static function backgroundFor(array $background, string $mode): array
+    {
+        $dark = $mode === 'dark' && is_array($background['dark'] ?? null) ? $background['dark'] : null;
+        $image = $dark ?? $background;
+
+        return [
+            'path' => (string) $image['path'],
+            'name' => (string) ($image['name'] ?? basename((string) $image['path'])),
+            'sample' => is_string($image['sample'] ?? null) ? $image['sample'] : null,
+        ];
+    }
+
+    protected static function sample(mixed $sample): ?string
+    {
+        return is_string($sample) && preg_match('/^[0-9a-f]+$/', $sample) ? $sample : null;
     }
 
     public static function veil(mixed $value): float

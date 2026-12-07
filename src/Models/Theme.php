@@ -260,6 +260,10 @@ class Theme extends Model
             if (is_array($background) && filled($background['path'] ?? null)) {
                 $files[] = (string) $background['path'];
             }
+
+            if (is_array($background) && is_array($background['dark'] ?? null) && filled($background['dark']['path'] ?? null)) {
+                $files[] = (string) $background['dark']['path'];
+            }
         }
 
         foreach ([$this->logos, $this->draft['logos'] ?? null] as $logos) {

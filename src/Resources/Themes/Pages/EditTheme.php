@@ -2,6 +2,7 @@
 
 namespace Filament\Grafite\Resources\Themes\Pages;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Grafite\Models\Theme;
@@ -16,12 +17,12 @@ use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Icons\Heroicon;
+use Filament\Support\View\ComponentAttributeBag as FilamentComponentAttributeBag;
 use Filament\Support\View\SupportIconAlias;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Illuminate\View\ComponentAttributeBag;
 use InvalidArgumentException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -49,6 +50,9 @@ class EditTheme extends Page
 
     /** @var TemporaryUploadedFile|null */
     public $backgroundUpload = null;
+
+    /** @var TemporaryUploadedFile|null the background image of dark mode, when it has its own */
+    public $backgroundDarkUpload = null;
 
     /** @var TemporaryUploadedFile|null */
     public $logoLightUpload = null;
@@ -82,10 +86,12 @@ class EditTheme extends Page
      */
     public static function crumbSeparator(): string
     {
+        // Built as Filament's breadcrumbs component builds it (aria-hidden first, its
+        // classes before the icon's), so the editor's separator is the same markup.
         $icon = fn (Heroicon $default, string $alias, string $dir): string => (string) generate_icon_html(
             $default,
             alias: $alias,
-            attributes: (new ComponentAttributeBag)->class(['fi-breadcrumbs-item-separator', $dir]),
+            attributes: (new FilamentComponentAttributeBag)->merge(['aria-hidden' => 'true'], escape: false)->class(['fi-breadcrumbs-item-separator '.$dir]),
         )?->toHtml();
 
         // Only the one for the page's direction: the editor's own styles would show both.
@@ -182,6 +188,11 @@ class EditTheme extends Page
         if ($state['background'] !== null) {
             $state['background']['source'] = 'stored';
             $state['background']['url'] = Theme::url($state['background']['path']);
+
+            if ($state['background']['dark'] !== null) {
+                $state['background']['dark']['source'] = 'stored';
+                $state['background']['dark']['url'] = Theme::url($state['background']['dark']['path']);
+            }
         }
 
         foreach (['light', 'dark'] as $kind) {
@@ -301,7 +312,7 @@ class EditTheme extends Page
         }
 
         $this->record = $theme->fresh() ?? $theme;
-        $this->reset(['backgroundUpload', 'logoLightUpload', 'logoDarkUpload']);
+        $this->reset(['backgroundUpload', 'backgroundDarkUpload', 'logoLightUpload', 'logoDarkUpload']);
 
         return [
             'ok' => true,
@@ -353,14 +364,49 @@ class EditTheme extends Page
         $source = $state['source'] ?? 'stored';
 
         if ($source === 'upload' && $this->backgroundUpload instanceof TemporaryUploadedFile) {
-            return ThemeImages::storeBackground($theme, $this->backgroundUpload) + $settings;
+            $image = ThemeImages::storeBackground($theme, $this->backgroundUpload);
+        } elseif ($source === 'sample') {
+            $image = ['name' => __('filament-theme-grafite::themes.editor.background.sample_name')] + ThemeImages::storeSample($theme);
+        } else {
+            $image = $this->storedBackground($theme, $state, fn (array $b): ?array => $b);
         }
 
-        if ($source === 'sample') {
-            return ['name' => __('filament-theme-grafite::themes.editor.background.sample_name')] + ThemeImages::storeSample($theme) + $settings;
+        if ($image === null) {
+            return null;
         }
 
-        // A stored image only by a path the theme already owns.
+        return $image + $settings + ['dark' => $this->darkBackground($theme, is_array($state['dark'] ?? null) ? $state['dark'] : null)];
+    }
+
+    /**
+     * The image of dark mode, when it has one of its own: a new upload, or one
+     * the theme already keeps. Null uses the light image in both modes.
+     *
+     * @param  array<string, mixed>|null  $state
+     * @return array{path: string, name: string, sample: ?string}|null
+     */
+    protected function darkBackground(Theme $theme, ?array $state): ?array
+    {
+        if ($state === null) {
+            return null;
+        }
+
+        if (($state['source'] ?? 'stored') === 'upload' && $this->backgroundDarkUpload instanceof TemporaryUploadedFile) {
+            return ThemeImages::storeBackground($theme, $this->backgroundDarkUpload);
+        }
+
+        return $this->storedBackground($theme, $state, fn (array $b): ?array => is_array($b['dark'] ?? null) ? $b['dark'] : null);
+    }
+
+    /**
+     * A stored image, only by a path the theme already owns.
+     *
+     * @param  array<string, mixed>  $state
+     * @param  Closure(array<string, mixed>): ?array<string, mixed>  $pick  where the image sits in a saved background
+     * @return array{path: string, name: string, sample: ?string}|null
+     */
+    protected function storedBackground(Theme $theme, array $state, Closure $pick): ?array
+    {
         $path = (string) ($state['path'] ?? '');
 
         if ($path === '' || ! in_array($path, $theme->files(), true)) {
@@ -368,7 +414,9 @@ class EditTheme extends Page
         }
 
         $known = collect([$theme->background, $theme->draft['background'] ?? null])
-            ->first(fn ($b): bool => is_array($b) && ($b['path'] ?? null) === $path);
+            ->filter(fn ($b): bool => is_array($b))
+            ->map(fn (array $b): ?array => $pick($b))
+            ->first(fn (?array $image): bool => is_array($image) && ($image['path'] ?? null) === $path);
 
         $sample = is_array($known) ? ($known['sample'] ?? null) : null;
 
@@ -376,7 +424,7 @@ class EditTheme extends Page
             'path' => $path,
             'name' => (string) ($known['name'] ?? basename($path)),
             'sample' => is_string($sample) ? $sample : ThemeImages::sampleOfFile($path),
-        ] + $settings;
+        ];
     }
 
     /**

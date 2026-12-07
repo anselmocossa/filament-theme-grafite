@@ -57,7 +57,9 @@ class ThemeChecks
         $mr = Colour::ratio($muted, $values['page']);
         $out['page'] = ['state' => $tr < self::MIN ? 'bad' : ($mr < self::MIN ? 'warn' : 'ok'), 'ratio' => $tr];
 
-        $ir = $image ? static::overImage((string) ($background['sample'] ?? ''), $text, $values['page'], (float) ($background['veil'][$mode] ?? 0.6)) : null;
+        // Measured on the image this mode shows: dark mode's own, when it has one.
+        $sample = $image ? (is_array($background['dark'] ?? null) && $mode === 'dark' ? ($background['dark']['sample'] ?? '') : ($background['sample'] ?? '')) : '';
+        $ir = $image ? static::overImage((string) $sample, $text, $values['page'], (float) ($background['veil'][$mode] ?? 0.6)) : null;
         $out['veil'] = $ir === null ? ['state' => 'none', 'ratio' => null] : ['state' => $ir < self::MIN ? 'bad' : 'ok', 'ratio' => $ir];
 
         return $out;

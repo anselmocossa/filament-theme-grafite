@@ -27,8 +27,10 @@ class ThemeCss
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-topbar-item.fi-active :is(.fi-topbar-item-label,.fi-topbar-item-btn>.fi-icon,.fi-topbar-item-btn>.fi-topbar-item-icon,.fi-topbar-item-btn>.fi-topbar-group-toggle-icon){color:var(--g-bar-active-text)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-topbar-nav-groups::before{background-color:var(--g-bar-divider)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field,.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp{--tw-ring-color:var(--g-bar-field-bd)}'
-        // Filament 5 draws the field's white on the .fi-input-wrp inside the search field, so the bar's field colour goes there too.
-        .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field:not(.fi-disabled),.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field:not(.fi-disabled) .fi-input-wrp{background-color:var(--g-bar-field)}'
+        // The bar's field colour goes on the rounded .fi-input-wrp only: Filament 5 draws the field there, inside a
+        // .fi-global-search-field with square corners, and painting that one too left white corners outside the
+        // rounded border. (Where the field is the wrapper itself, the first selector paints it.)
+        .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field.fi-input-wrp:not(.fi-disabled),.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp:not(.fi-disabled){background-color:var(--g-bar-field)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input{color:var(--g-bar-text)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input::placeholder,.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp-prefix>.fi-icon{color:var(--g-bar-muted)}'
         .'.fi-topbar:not(.fi-launchpad-bar) .fi-global-search-field .fi-input-wrp-label{background-color:var(--g-bar-hover);box-shadow:inset 0 0 0 1px var(--g-bar-field-bd);color:var(--g-bar-muted)}'
@@ -159,18 +161,20 @@ class ThemeCss
      *
      * @param  array{light: array<string, string>, dark: array<string, string>}  $values
      * @param  array{veil: array{light: float, dark: float}}  $background
+     * @param  string|null  $darkUrl  the image of dark mode, when it has one of its own
      */
-    public static function background(array $values, array $background, string $url, bool $signIn = false): string
+    public static function background(array $values, array $background, string $url, bool $signIn = false, ?string $darkUrl = null): string
     {
         $css = '';
 
         foreach (ThemeValues::MODES as $mode) {
             $v = $values[$mode];
             $veil = Colour::rgba($v['page'], $background['veil'][$mode]);
+            $src = $mode === 'dark' && $darkUrl !== null ? $darkUrl : $url;
 
             // Fixed to the window, so the panel and the strip that keeps its top
             // edge under the bar (.fi-main-ctn::before) show the same part of it.
-            $image = 'linear-gradient('.$veil.','.$veil.'),url('.static::url($url).') center / cover no-repeat fixed';
+            $image = 'linear-gradient('.$veil.','.$veil.'),url('.static::url($src).') center / cover no-repeat fixed';
             $root = $mode === 'light' ? ':root' : 'html.dark';
             $scope = $mode === 'light' ? '' : 'html.dark ';
 

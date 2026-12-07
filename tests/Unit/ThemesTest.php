@@ -180,6 +180,54 @@ it('paints the global search field of a coloured bar, inner wrapper included', f
     // Filament 5 draws the field's white on the .fi-input-wrp inside .fi-global-search-field: without it the bar's
     // light letters were typed on white and could not be read.
     expect(ThemeCss::RULES)
-        ->toContain('.fi-global-search-field:not(.fi-disabled) .fi-input-wrp{background-color:var(--g-bar-field)}')
+        ->toContain('.fi-global-search-field .fi-input-wrp:not(.fi-disabled){background-color:var(--g-bar-field)}')
         ->toContain('.fi-global-search-field .fi-input{color:var(--g-bar-text)}');
+});
+
+it('paints only the rounded box of the search field, so no square corners show outside its border', function (): void {
+    // The .fi-global-search-field around the wrapper has square corners: painted with the field colour, its white
+    // corners stuck out of the rounded grey border on a coloured bar (ENH, 07/12/2026).
+    preg_match_all('/([^{}]+)\{background-color:var\(--g-bar-field\)\}/', ThemeCss::RULES, $rules);
+
+    $selectors = collect($rules[1])
+        ->flatMap(fn (string $list): array => explode(',', $list))
+        ->map(fn (string $selector): string => trim($selector));
+
+    expect($selectors)->not->toBeEmpty()
+        ->and($selectors->every(fn (string $selector): bool => str_contains($selector, '.fi-input-wrp')))->toBeTrue();
+});
+
+it('draws dark mode over its own background image, when it has one', function (): void {
+    $values = ThemeValues::builtIn();
+    $background = ['veil' => ['light' => 0.85, 'dark' => 0.7]];
+
+    $own = ThemeCss::background($values, $background, '/fundo.jpg', false, '/fundo-escuro.jpg');
+    $same = ThemeCss::background($values, $background, '/fundo.jpg');
+
+    [$light, $dark] = explode('html.dark{', $own, 2);
+
+    expect($light)->toContain("url('/fundo.jpg')")->not->toContain('fundo-escuro')
+        ->and($dark)->toContain("url('/fundo-escuro.jpg')")->not->toContain("url('/fundo.jpg')")
+        ->and(substr_count($same, "url('/fundo.jpg')"))->toBe(2);
+});
+
+it('keeps an image of dark mode\'s own in the background, and measures dark mode on it', function (): void {
+    $white = str_repeat('ffffff', 48 * 27);
+    $black = str_repeat('000000', 48 * 27);
+
+    $background = ThemeValues::cleanBackground([
+        'path' => 'claro.jpg', 'sample' => $white, 'veil' => ['light' => 0.2, 'dark' => 0.2],
+        'dark' => ['path' => 'escuro.jpg', 'name' => 'escuro.jpg', 'sample' => $black],
+    ]);
+
+    expect($background['dark'])->toBe(['path' => 'escuro.jpg', 'name' => 'escuro.jpg', 'sample' => $black])
+        ->and(ThemeValues::backgroundFor($background, 'dark')['path'])->toBe('escuro.jpg')
+        ->and(ThemeValues::backgroundFor($background, 'light')['path'])->toBe('claro.jpg')
+        ->and(ThemeValues::cleanBackground(['path' => 'claro.jpg', 'dark' => ['path' => '']])['dark'])->toBeNull()
+        ->and(ThemeValues::cleanBackground(['path' => 'claro.jpg'])['dark'])->toBeNull();
+
+    // White text over the black image of dark mode reads; over the white one of light mode it would not.
+    $dark = ThemeValues::builtIn()['dark'];
+    expect(ThemeChecks::mode($dark, 'dark', $background)['veil']['state'])->toBe('ok')
+        ->and(ThemeChecks::mode($dark, 'dark', ['dark' => null] + $background)['veil']['state'])->toBe('bad');
 });

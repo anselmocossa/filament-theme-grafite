@@ -206,6 +206,13 @@ return [
             'removed' => 'Imagem retirada. A página volta à cor de fundo.',
             'uploading' => 'A carregar a imagem...',
             'upload_failed' => 'A imagem não foi carregada. Tente outra vez.',
+            'dark_title' => 'Imagem no modo escuro',
+            'dark_same' => 'A mesma do modo claro',
+            'dark_same_hint' => 'Uma imagem clara por baixo do véu escuro fica cinzenta. Escolha uma versão escura dela para o modo escuro.',
+            'dark_own_hint' => 'O modo escuro mostra esta imagem. O claro continua com a outra.',
+            'dark_choose' => 'Escolher para o escuro',
+            'dark_remove' => 'Usar a do claro',
+            'dark_removed' => 'O modo escuro volta à imagem do modo claro.',
         ],
         'logos' => [
             'title' => 'Logótipo',
