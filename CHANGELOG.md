@@ -4,6 +4,16 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.3] - 2026-12-07
+
+### Changed
+
+- A doughnut, pie or polar area in a row with a taller card goes on top, bigger (up to 320px), with its parts
+  listed under it at full width, when the card has the height for it. Before, the figure and the parts stayed side
+  by side at the top of the card and the rest of the card was left empty. Every chart is measured at once from the
+  side-by-side layout, so two of them in the same row do not grow each other; the card never gets taller than its
+  row, and the narrow layout is as it was.
+
 ## [1.4.2] - 2026-12-07
 
 ### Fixed

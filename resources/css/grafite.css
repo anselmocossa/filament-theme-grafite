@@ -2719,6 +2719,19 @@ html.dark {
     margin-inline: auto;
 }
 
+/* With room under it (a taller card beside it in the row), the figure goes on
+ * top, bigger, and the parts under it: grafite-charts.js measures the room and
+ * sets --g-ring. */
+.g-chart.g-chart-stack .g-chart-body {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.g-chart.g-chart-stack .g-chart-plot {
+    max-width: var(--g-ring, 220px);
+}
+
 .g-chart-doughnut:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot,
 .g-chart-pie:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot,
 .g-chart-polarArea:not(.fi-wi-chart-canvas-ctn-no-aspect-ratio, .fi-wi-chart-frame-no-aspect-ratio) .g-chart-plot {

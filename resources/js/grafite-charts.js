@@ -417,6 +417,10 @@
             if (sig !== st.sig) {
                 st.sig = sig;
                 render(st);
+
+                if (st.pie) {
+                    fitAll();
+                }
             }
         },
 
@@ -479,6 +483,10 @@
 
             if (st && st.tools && st.tools.parentNode) {
                 st.tools.parentNode.removeChild(st.tools);
+            }
+
+            if (st && st.pie) {
+                unwatchFit(st);
             }
         }
     };
@@ -554,6 +562,7 @@
         if (st.pie) {
             st.list = el('ul', 'g-chart-slices');
             st.body.appendChild(st.list);
+            watchFit(st);
         }
 
         if (st.o.as === 'list' && st.type === 'bar') {
@@ -564,6 +573,84 @@
 
         canvas.setAttribute('role', 'img');
         canvas.tabIndex = 0;
+    }
+
+    /* A doughnut, pie or polar area in a row with a taller card: the card is
+     * stretched and leaves empty space under the parts. When that space allows,
+     * the figure goes on top, bigger, and the parts under it (g-chart-stack, the
+     * size in --g-ring). Every chart is measured at once from the side-by-side
+     * layout: two of them in the same row would otherwise grow each other. */
+    var RING_MAX = 320;
+    var STACK_GAP = 20;
+    var fits = [];
+    var fitter = null;
+
+    function watchFit(st) {
+        if (!st.root || typeof window.ResizeObserver !== 'function') {
+            return;
+        }
+
+        fitter = fitter || new window.ResizeObserver(fitAll);
+        fitter.observe(st.root);
+        fits.push(st);
+    }
+
+    function unwatchFit(st) {
+        fits = fits.filter(function (f) { return f !== st; });
+
+        if (fitter && st.root) {
+            fitter.unobserve(st.root);
+        }
+    }
+
+    function fitAll() {
+        fits = fits.filter(function (st) { return document.contains(st.ctn); });
+
+        var open = fits.filter(function (st) { return st.view !== 'table'; });
+
+        open.forEach(function (st) {
+            st.ctn.classList.remove('g-chart-stack');
+            st.ctn.style.removeProperty('--g-ring');
+        });
+
+        open.map(function (st) { return [st, ringFor(st)]; }).forEach(function (pair) {
+            if (pair[1] > 0) {
+                pair[0].ctn.style.setProperty('--g-ring', pair[1] + 'px');
+                pair[0].ctn.classList.add('g-chart-stack');
+            }
+        });
+    }
+
+    function ringFor(st) {
+        var ctn = st.ctn;
+        var body = st.body;
+
+        if (st.isEmpty || !st.list.children.length) {
+            return 0;
+        }
+
+        // The narrow layout already has the figure on top.
+        if (window.getComputedStyle(body).gridTemplateColumns.split(' ').length < 2) {
+            return 0;
+        }
+
+        var pad = 0;
+
+        for (var n = ctn.parentElement; n; n = n.parentElement) {
+            var cs = window.getComputedStyle(n);
+
+            pad += (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+
+            if (n === st.root) {
+                break;
+            }
+        }
+
+        var free = st.root.getBoundingClientRect().bottom - ctn.getBoundingClientRect().bottom - pad;
+        var room = body.getBoundingClientRect().height + free - st.list.getBoundingClientRect().height - STACK_GAP;
+        var ring = Math.floor(Math.min(body.clientWidth, RING_MAX, room - 1));
+
+        return ring >= st.plot.getBoundingClientRect().height ? ring : 0;
     }
 
     function configure(st) {
@@ -2221,6 +2308,10 @@
 
         st.view = view;
         st.ctn.classList.toggle('g-chart-view-table', view === 'table');
+
+        if (st.pie) {
+            fitAll();
+        }
         Array.prototype.forEach.call(st.viewSeg.children, function (b, k) {
             b.setAttribute('aria-pressed', String((k === 0 ? 'chart' : 'table') === view));
         });
