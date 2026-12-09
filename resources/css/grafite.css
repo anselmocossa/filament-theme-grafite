@@ -117,7 +117,13 @@ html.dark {
  * corners, the hairline down the sides and the grey outside the corners), so
  * the content slides in under it instead of the corners scrolling away. At the
  * top of the page it lies exactly over the real edge. insetPanel(false) turns
- * it off (--g-panel-edge), as there is no edge to keep. */
+ * it off (--g-panel-edge), as there is no edge to keep.
+ *
+ * The strip is 1px taller than it shows and its last pixel is clipped away:
+ * the clip edge then falls inside its own panel colour. Clipped right at the
+ * bottom of the box, on a screen scaled to 110%, 125% or 150% that edge lands
+ * between two device pixels and lets through a row of the grey shadow under
+ * it, a hairline across the panel 12px under its top edge. */
 .fi-main-ctn::before {
     content: "";
     display: var(--g-panel-edge, block);
@@ -125,14 +131,14 @@ html.dark {
     top: var(--g-panel-top, 1px);
     z-index: 25;
     flex: none;
-    height: max(var(--g-panel-r, var(--g-rc)), 1px);
-    margin-bottom: calc(-1 * max(var(--g-panel-r, var(--g-rc)), 1px));
+    height: calc(max(var(--g-panel-r, var(--g-rc)), 1px) + 1px);
+    margin-bottom: calc(-1 * max(var(--g-panel-r, var(--g-rc)), 1px) - 1px);
     background-color: var(--g-panel);
     border-radius: var(--g-panel-r, var(--g-rc)) var(--g-panel-r, var(--g-rc)) 0 0;
     box-shadow:
         0 0 0 1px var(--g-panel-ring),
         0 0 0 var(--g-panel-r, var(--g-rc)) var(--g-canvas);
-    clip-path: inset(-1px -1px 0 -1px);
+    clip-path: inset(-1px -1px 1px -1px);
     pointer-events: none;
 }
 

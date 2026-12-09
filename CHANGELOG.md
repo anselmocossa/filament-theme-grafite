@@ -4,6 +4,16 @@ All notable changes to `anselmocossa/filament-theme-grafite` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.4] - 2026-12-09
+
+### Fixed
+
+- On a screen scaled to 110%, 125% or 150%, a hairline crossed the page panel 12px under its top edge, over the
+  Launchpad sub-menu or the top of the page. It was the bottom of the strip that keeps the round corners in place
+  when the page scrolls: clipped right at its last pixel, the edge fell between two device pixels and let a row of
+  its grey shadow through. The strip is now 1px taller and that pixel is clipped away, so the cut falls inside its
+  own colour. At 100% and 200% nothing changes.
+
 ## [1.4.3] - 2026-12-07
 
 ### Changed
